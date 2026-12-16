@@ -1,0 +1,1757 @@
+{
+  "provider": "universal",
+  "flat": true,
+  "generatedAt": "2026-10-22T05:45:45.441Z",
+  "greekCodeNames": {
+    "STN": "Λονδίνο",
+    "LTN": "Λονδίνο",
+    "LGW": "Λονδίνο",
+    "FCO": "Ρώμη",
+    "CIA": "Ρώμη",
+    "MXP": "Μιλάνο",
+    "BGY": "Μπέργκαμο",
+    "CRL": "Σαρλερουά",
+    "BVA": "Παρίσι",
+    "HHN": "Φρανκφούρτη",
+    "TSF": "Βενετία",
+    "VCE": "Βενετία",
+    "NRN": "Ντίσελντορφ",
+    "FKB": "Καρλσρούη",
+    "FMM": "Μέμινγκεν",
+    "NUE": "Νυρεμβέργη"
+  },
+  "greekCityNames": {
+    "Aarhus": "Ώρχους",
+    "Aberdeen": "Αμπερντήν",
+    "Agadir": "Αγκαντίρ",
+    "Alghero": "Αλγκέρο",
+    "Alicante": "Αλικάντε",
+    "Amman": "Αμμάν",
+    "Amsterdam": "Άμστερνταμ",
+    "Ancona": "Ανκόνα",
+    "Barcelona": "Βαρκελώνη",
+    "Bari": "Μπάρι",
+    "Basel": "Βασιλεία",
+    "Beziers": "Μπεζιέ",
+    "Biarritz": "Μπιαρίτζ",
+    "Birmingham": "Μπέρμιγχαμ",
+    "Bodrum": "Μπόντρουμ",
+    "Bologna": "Μπολόνια",
+    "Bordeaux": "Μπορντό",
+    "Bournemouth": "Μπόρνμουθ",
+    "Bratislava": "Μπρατισλάβα",
+    "Bremen": "Βρέμη",
+    "Brindisi": "Μπρίντιζι",
+    "Bristol": "Μπρίστολ",
+    "Brno": "Μπρνο",
+    "Brussels": "Βρυξέλλες",
+    "Bucharest": "Βουκουρέστι",
+    "Budapest": "Βουδαπέστη",
+    "Bydgoszcz": "Μπίντγκοστς",
+    "Cagliari": "Κάλιαρι",
+    "Carcassonne": "Καρκασόν",
+    "Cardiff": "Κάρντιφ",
+    "Castellon": "Καστεγιόν",
+    "Catania": "Κατάνια",
+    "Charleroi": "Σαρλερουά",
+    "Cluj": "Κλούζ",
+    "Cologne": "Κολωνία",
+    "Copenhagen": "Κοπεγχάγη",
+    "Cork": "Κορκ",
+    "Dalaman": "Νταλαμάν",
+    "Dublin": "Δουβλίνο",
+    "Dubrovnik": "Ντουμπρόβνικ",
+    "Dusseldorf": "Ντίσελντορφ",
+    "East Midlands": "Ανατ. Μίντλαντς",
+    "Edinburgh": "Εδιμβούργο",
+    "Eindhoven": "Αϊντχόβεν",
+    "Essaouira": "Εσσαουίρα",
+    "Exeter": "Έξετερ",
+    "Faro": "Φάρο",
+    "Fez": "Φεζ",
+    "Frankfurt": "Φρανκφούρτη",
+    "Friedrichshafen": "Φρίντριχσχαφεν",
+    "Fuerteventura": "Φουερτεβεντούρα",
+    "Funchal": "Φουνσάλ",
+    "Gdansk": "Γκντανσκ",
+    "Genoa": "Γένοβα",
+    "Girona": "Ζιρόνα",
+    "Glasgow": "Γλασκώβη",
+    "Gothenburg": "Γκέτεμποργκ",
+    "Gran Canaria": "Γκραν Κανάρια",
+    "Grenoble": "Γκρενόμπλ",
+    "Hamburg": "Αμβούργο",
+    "Helsinki": "Ελσίνκι",
+    "Ibiza": "Ίμπιζα",
+    "Iasi": "Ιάσιο",
+    "Karlsruhe": "Καρλσρούη",
+    "Katowice": "Κατοβίτσε",
+    "Kaunas": "Κάουνας",
+    "Klagenfurt": "Κλάγκενφουρτ",
+    "Knock": "Νοκ",
+    "Kosice": "Κόσιτσε",
+    "Krakow": "Κρακοβία",
+    "La Rochelle": "Λα Ροσέλ",
+    "Lamezia": "Λαμέτσια",
+    "Lanzarote": "Λανθαρότε",
+    "Leeds": "Λιντς",
+    "Linz": "Λιντς",
+    "Lisbon": "Λισαβόνα",
+    "Liverpool": "Λίβερπουλ",
+    "Lodz": "Λοτζ",
+    "London": "Λονδίνο",
+    "Lourdes": "Λούρδη",
+    "Lubeck": "Λίμπεκ",
+    "Lublin": "Λούμπλιν",
+    "Luxembourg": "Λουξεμβούργο",
+    "Madrid": "Μαδρίτη",
+    "Malaga": "Μάλαγα",
+    "Malmo": "Μάλμε",
+    "Malta": "Μάλτα",
+    "Manchester": "Μάντσεστερ",
+    "Marrakesh": "Μαρακές",
+    "Marseille": "Μασσαλία",
+    "Memmingen": "Μέμινγκεν",
+    "Menorca": "Μενόρκα",
+    "Milan": "Μιλάνο",
+    "Munster": "Μίνστερ",
+    "Murcia": "Μούρθια",
+    "Nantes": "Νάντη",
+    "Naples": "Νάπολη",
+    "Newcastle": "Νιούκαστλ",
+    "Newquay": "Νιουκέι",
+    "Nice": "Νίκαια",
+    "Nimes": "Νιμ",
+    "Norwich": "Νόργουιτς",
+    "Nuremberg": "Νυρεμβέργη",
+    "Olbia": "Όλμπια",
+    "Osijek": "Οσίγιεκ",
+    "Oslo": "Όσλο",
+    "Ostrava": "Οστράβα",
+    "Oujda": "Ούζντα",
+    "Paderborn": "Πάντερμπορν",
+    "Palanga": "Παλάνγκα",
+    "Palermo": "Παλέρμο",
+    "Palma": "Πάλμα",
+    "Paris": "Παρίσι",
+    "Parma": "Πάρμα",
+    "Perpignan": "Περπινιάν",
+    "Perugia": "Περούτζια",
+    "Pescara": "Πεσκάρα",
+    "Pisa": "Πίζα",
+    "Plovdiv": "Πλόβντιβ",
+    "Podgorica": "Ποντγκόριτσα",
+    "Poitiers": "Πουατιέ",
+    "Porto": "Πόρτο",
+    "Poznan": "Πόζναν",
+    "Prague": "Πράγα",
+    "Pula": "Πούλα",
+    "Rabat": "Ραμπάτ",
+    "Reggio Calabria": "Ρέτζιο Καλάμπρια",
+    "Reus": "Ρέους",
+    "Riga": "Ρίγα",
+    "Rijeka": "Ριέκα",
+    "Rimini": "Ρίμινι",
+    "Rome": "Ρώμη",
+    "Rovaniemi": "Ροβανιέμι",
+    "Rzeszow": "Ζέσουβ",
+    "Salerno": "Σαλέρνο",
+    "Salzburg": "Σάλτσμπουργκ",
+    "Sandefjord": "Σάντεφγιορντ",
+    "Santander": "Σανταντέρ",
+    "Santiago": "Σαντιάγο",
+    "Saarbrucken": "Σαρμπρύκεν",
+    "Sarajevo": "Σαράγεβο",
+    "Seville": "Σεβίλλη",
+    "Shannon": "Σάνον",
+    "Split": "Σπλιτ",
+    "Stockholm": "Στοκχόλμη",
+    "Szczecin": "Στσέτσιν",
+    "Tallinn": "Τάλιν",
+    "Tangier": "Ταγγέρη",
+    "Teesside": "Τίσαϊντ",
+    "Tenerife": "Τενερίφη",
+    "Tetouan": "Τετουάν",
+    "Tirana": "Τίρανα",
+    "Toulouse": "Τουλούζη",
+    "Tours": "Τουρ",
+    "Trapani": "Τραπάνι",
+    "Trieste": "Τεργέστη",
+    "Turin": "Τορίνο",
+    "Valencia": "Βαλένθια",
+    "Venice": "Βενετία",
+    "Verona": "Βερόνα",
+    "Vienna": "Βιέννη",
+    "Vilnius": "Βίλνιους",
+    "Vitoria-Gasteiz": "Βιτόρια",
+    "Warsaw": "Βαρσοβία",
+    "Wroclaw": "Βρότσλαβ",
+    "Zadar": "Ζάνταρ",
+    "Zagreb": "Ζάγκρεμπ",
+    "Zaragoza": "Σαραγόσα",
+    "Zurich": "Ζυρίχη",
+    "Athens": "Αθήνα",
+    "Thessaloniki": "Θεσσαλονίκη",
+    "Chania": "Χανιά",
+    "Heraklion": "Ηράκλειο",
+    "Rhodes": "Ρόδος",
+    "Corfu": "Κέρκυρα",
+    "Santorini": "Σαντορίνη",
+    "Kos": "Κως",
+    "Kefalonia": "Κεφαλονιά",
+    "Skiathos": "Σκιάθος",
+    "Preveza": "Πρέβεζα",
+    "Volos": "Βόλος",
+    "Zakynthos": "Ζάκυνθος",
+    "Paphos": "Πάφος",
+    "Kalamata": "Καλαμάτα",
+    "Lemnos": "Λήμνος",
+    "Sofia": "Σόφια",
+    "Burgas": "Μπουργκάς",
+    "Berlin": "Βερολίνο",
+    "Belfast": "Μπέλφαστ",
+    "Tel Aviv": "Τελ Αβίβ"
+  },
+  "airports": [
+    {
+      "code": "TIA",
+      "city": "Tirana",
+      "country": "Albania"
+    },
+    {
+      "code": "LWN",
+      "city": "Gyumri",
+      "country": "Armenia"
+    },
+    {
+      "code": "EVN",
+      "city": "Yerevan",
+      "country": "Armenia"
+    },
+    {
+      "code": "VIE",
+      "city": "Βιέννη",
+      "country": "Austria"
+    },
+    {
+      "code": "INN",
+      "city": "Innsbruck",
+      "country": "Austria"
+    },
+    {
+      "code": "KLU",
+      "city": "Klagenfurt",
+      "country": "Austria"
+    },
+    {
+      "code": "LNZ",
+      "city": "Linz",
+      "country": "Austria"
+    },
+    {
+      "code": "SZG",
+      "city": "Salzburg",
+      "country": "Austria"
+    },
+    {
+      "code": "GYD",
+      "city": "Baku",
+      "country": "Azerbaijan"
+    },
+    {
+      "code": "CRL",
+      "city": "Σαρλερουά",
+      "country": "Belgium"
+    },
+    {
+      "code": "BRU",
+      "city": "Brussels",
+      "country": "Belgium"
+    },
+    {
+      "code": "SJJ",
+      "city": "Σαράγεβο",
+      "country": "Bosnia"
+    },
+    {
+      "code": "BNX",
+      "city": "Banja Luka",
+      "country": "Bosnia & Herzegovina"
+    },
+    {
+      "code": "TZL",
+      "city": "Tuzla",
+      "country": "Bosnia and Herzegovina"
+    },
+    {
+      "code": "SOF",
+      "city": "Σόφια",
+      "country": "Bulgaria"
+    },
+    {
+      "code": "BOJ",
+      "city": "Burgas",
+      "country": "Bulgaria"
+    },
+    {
+      "code": "PDV",
+      "city": "Plovdiv",
+      "country": "Bulgaria"
+    },
+    {
+      "code": "VAR",
+      "city": "Varna (Black Sea)",
+      "country": "Bulgaria"
+    },
+    {
+      "code": "ZAG",
+      "city": "Ζάγκρεμπ",
+      "country": "Croatia"
+    },
+    {
+      "code": "DBV",
+      "city": "Dubrovnik",
+      "country": "Croatia"
+    },
+    {
+      "code": "OSI",
+      "city": "Osijek",
+      "country": "Croatia"
+    },
+    {
+      "code": "PUY",
+      "city": "Pula",
+      "country": "Croatia"
+    },
+    {
+      "code": "RJK",
+      "city": "Rijeka",
+      "country": "Croatia"
+    },
+    {
+      "code": "SPU",
+      "city": "Split",
+      "country": "Croatia"
+    },
+    {
+      "code": "ZAD",
+      "city": "Zadar",
+      "country": "Croatia"
+    },
+    {
+      "code": "PFO",
+      "city": "Πάφος",
+      "country": "Cyprus"
+    },
+    {
+      "code": "LCA",
+      "city": "Larnaca",
+      "country": "Cyprus"
+    },
+    {
+      "code": "BRQ",
+      "city": "Brno",
+      "country": "Czech Republic"
+    },
+    {
+      "code": "OSR",
+      "city": "Ostrava",
+      "country": "Czech Republic"
+    },
+    {
+      "code": "PED",
+      "city": "Pardubice",
+      "country": "Czech Republic"
+    },
+    {
+      "code": "PRG",
+      "city": "Πράγα",
+      "country": "Czechia"
+    },
+    {
+      "code": "CPH",
+      "city": "Κοπεγχάγη",
+      "country": "Denmark"
+    },
+    {
+      "code": "AAR",
+      "city": "Aarhus",
+      "country": "Denmark"
+    },
+    {
+      "code": "BLL",
+      "city": "Billund",
+      "country": "Denmark"
+    },
+    {
+      "code": "ALY",
+      "city": "Alexandria",
+      "country": "Egypt"
+    },
+    {
+      "code": "SPX",
+      "city": "Cairo (Sphinx)",
+      "country": "Egypt"
+    },
+    {
+      "code": "HRG",
+      "city": "Hurghada",
+      "country": "Egypt"
+    },
+    {
+      "code": "RMF",
+      "city": "Marsa Alam",
+      "country": "Egypt"
+    },
+    {
+      "code": "SSH",
+      "city": "Sharm El Sheikh",
+      "country": "Egypt"
+    },
+    {
+      "code": "TLL",
+      "city": "Tallinn",
+      "country": "Estonia"
+    },
+    {
+      "code": "HEL",
+      "city": "Ελσίνκι",
+      "country": "Finland"
+    },
+    {
+      "code": "RVN",
+      "city": "Rovaniemi",
+      "country": "Finland"
+    },
+    {
+      "code": "TKU",
+      "city": "Turku",
+      "country": "Finland"
+    },
+    {
+      "code": "MRS",
+      "city": "Μασσαλία",
+      "country": "France"
+    },
+    {
+      "code": "BVA",
+      "city": "Παρίσι",
+      "country": "France"
+    },
+    {
+      "code": "AJA",
+      "city": "Ajaccio",
+      "country": "France"
+    },
+    {
+      "code": "MLH",
+      "city": "Basel-Mulhouse-Freiburg",
+      "country": "France"
+    },
+    {
+      "code": "BIA",
+      "city": "Bastia",
+      "country": "France"
+    },
+    {
+      "code": "EGC",
+      "city": "Bergerac",
+      "country": "France"
+    },
+    {
+      "code": "BZR",
+      "city": "Beziers",
+      "country": "France"
+    },
+    {
+      "code": "BIQ",
+      "city": "Biarritz",
+      "country": "France"
+    },
+    {
+      "code": "BOD",
+      "city": "Bordeaux",
+      "country": "France"
+    },
+    {
+      "code": "BES",
+      "city": "Brest",
+      "country": "France"
+    },
+    {
+      "code": "BVE",
+      "city": "Brive",
+      "country": "France"
+    },
+    {
+      "code": "CCF",
+      "city": "Carcassonne",
+      "country": "France"
+    },
+    {
+      "code": "FSC",
+      "city": "Figari",
+      "country": "France"
+    },
+    {
+      "code": "GNB",
+      "city": "Grenoble",
+      "country": "France"
+    },
+    {
+      "code": "LRH",
+      "city": "La Rochelle",
+      "country": "France"
+    },
+    {
+      "code": "LIL",
+      "city": "Lille",
+      "country": "France"
+    },
+    {
+      "code": "LIG",
+      "city": "Limoges",
+      "country": "France"
+    },
+    {
+      "code": "LDE",
+      "city": "Lourdes",
+      "country": "France"
+    },
+    {
+      "code": "LYS",
+      "city": "Lyon",
+      "country": "France"
+    },
+    {
+      "code": "MPL",
+      "city": "Montpellier",
+      "country": "France"
+    },
+    {
+      "code": "NTE",
+      "city": "Nantes",
+      "country": "France"
+    },
+    {
+      "code": "NCE",
+      "city": "Nice",
+      "country": "France"
+    },
+    {
+      "code": "FNI",
+      "city": "Nimes",
+      "country": "France"
+    },
+    {
+      "code": "CDG",
+      "city": "Paris",
+      "country": "France"
+    },
+    {
+      "code": "PAR",
+      "city": "Paris (All Airports)",
+      "country": "France"
+    },
+    {
+      "code": "ORY",
+      "city": "Paris Orly",
+      "country": "France"
+    },
+    {
+      "code": "PGF",
+      "city": "Perpignan",
+      "country": "France"
+    },
+    {
+      "code": "PIS",
+      "city": "Poitiers",
+      "country": "France"
+    },
+    {
+      "code": "RDZ",
+      "city": "Rodez",
+      "country": "France"
+    },
+    {
+      "code": "SXB",
+      "city": "Strasbourg",
+      "country": "France"
+    },
+    {
+      "code": "TLS",
+      "city": "Toulouse",
+      "country": "France"
+    },
+    {
+      "code": "TUF",
+      "city": "Tours",
+      "country": "France"
+    },
+    {
+      "code": "KUT",
+      "city": "Kutaisi",
+      "country": "Georgia"
+    },
+    {
+      "code": "BER",
+      "city": "Βερολίνο",
+      "country": "Germany"
+    },
+    {
+      "code": "FKB",
+      "city": "Καρλσρούη",
+      "country": "Germany"
+    },
+    {
+      "code": "CGN",
+      "city": "Κολωνία",
+      "country": "Germany"
+    },
+    {
+      "code": "FMM",
+      "city": "Μέμινγκεν",
+      "country": "Germany"
+    },
+    {
+      "code": "NRN",
+      "city": "Ντίσελντορφ",
+      "country": "Germany"
+    },
+    {
+      "code": "NUE",
+      "city": "Νυρεμβέργη",
+      "country": "Germany"
+    },
+    {
+      "code": "HHN",
+      "city": "Φρανκφούρτη",
+      "country": "Germany"
+    },
+    {
+      "code": "BRE",
+      "city": "Bremen",
+      "country": "Germany"
+    },
+    {
+      "code": "DTM",
+      "city": "Dortmund",
+      "country": "Germany"
+    },
+    {
+      "code": "DRS",
+      "city": "Dresden",
+      "country": "Germany"
+    },
+    {
+      "code": "DUS",
+      "city": "Duesseldorf",
+      "country": "Germany"
+    },
+    {
+      "code": "FDH",
+      "city": "Friedrichshafen",
+      "country": "Germany"
+    },
+    {
+      "code": "HAM",
+      "city": "Hamburg",
+      "country": "Germany"
+    },
+    {
+      "code": "LBC",
+      "city": "Lubeck",
+      "country": "Germany"
+    },
+    {
+      "code": "MUC",
+      "city": "Munich",
+      "country": "Germany"
+    },
+    {
+      "code": "FMO",
+      "city": "Munster",
+      "country": "Germany"
+    },
+    {
+      "code": "PAD",
+      "city": "Paderborn",
+      "country": "Germany"
+    },
+    {
+      "code": "SCN",
+      "city": "Saarbrucken",
+      "country": "Germany"
+    },
+    {
+      "code": "STR",
+      "city": "Stuttgart",
+      "country": "Germany"
+    },
+    {
+      "code": "GIB",
+      "city": "Gibraltar",
+      "country": "Gibraltar"
+    },
+    {
+      "code": "ATH",
+      "city": "Αθήνα",
+      "country": "Greece"
+    },
+    {
+      "code": "HER",
+      "city": "Ηράκλειο",
+      "country": "Greece"
+    },
+    {
+      "code": "SKG",
+      "city": "Θεσσαλονίκη",
+      "country": "Greece"
+    },
+    {
+      "code": "CFU",
+      "city": "Κέρκυρα",
+      "country": "Greece"
+    },
+    {
+      "code": "JTR",
+      "city": "Σαντορίνη",
+      "country": "Greece"
+    },
+    {
+      "code": "CHQ",
+      "city": "Χανιά",
+      "country": "Greece"
+    },
+    {
+      "code": "KLX",
+      "city": "Kalamata",
+      "country": "Greece"
+    },
+    {
+      "code": "EFL",
+      "city": "Kefalonia",
+      "country": "Greece"
+    },
+    {
+      "code": "KGS",
+      "city": "Kos",
+      "country": "Greece"
+    },
+    {
+      "code": "LXS",
+      "city": "Lemnos",
+      "country": "Greece"
+    },
+    {
+      "code": "JMK",
+      "city": "Mykonos",
+      "country": "Greece"
+    },
+    {
+      "code": "PVK",
+      "city": "Preveza",
+      "country": "Greece"
+    },
+    {
+      "code": "RHO",
+      "city": "Rhodes",
+      "country": "Greece"
+    },
+    {
+      "code": "JSI",
+      "city": "Skiathos",
+      "country": "Greece"
+    },
+    {
+      "code": "VOL",
+      "city": "Volos",
+      "country": "Greece"
+    },
+    {
+      "code": "ZTH",
+      "city": "Zakynthos",
+      "country": "Greece"
+    },
+    {
+      "code": "BUD",
+      "city": "Βουδαπέστη",
+      "country": "Hungary"
+    },
+    {
+      "code": "DEB",
+      "city": "Debrecen",
+      "country": "Hungary"
+    },
+    {
+      "code": "KEF",
+      "city": "Reykjavik",
+      "country": "Iceland"
+    },
+    {
+      "code": "DUB",
+      "city": "Δουβλίνο",
+      "country": "Ireland"
+    },
+    {
+      "code": "ORK",
+      "city": "Κορκ",
+      "country": "Ireland"
+    },
+    {
+      "code": "KIR",
+      "city": "Kerry",
+      "country": "Ireland"
+    },
+    {
+      "code": "NOC",
+      "city": "Knock",
+      "country": "Ireland"
+    },
+    {
+      "code": "SNN",
+      "city": "Shannon",
+      "country": "Ireland"
+    },
+    {
+      "code": "IOM",
+      "city": "Isle Of Man",
+      "country": "Isle of Man"
+    },
+    {
+      "code": "TLV",
+      "city": "Τελ Αβίβ",
+      "country": "Israel"
+    },
+    {
+      "code": "TSF",
+      "city": "Βενετία",
+      "country": "Italy"
+    },
+    {
+      "code": "VCE",
+      "city": "Βενετία",
+      "country": "Italy"
+    },
+    {
+      "code": "CTA",
+      "city": "Κατάνια",
+      "country": "Italy"
+    },
+    {
+      "code": "MXP",
+      "city": "Μιλάνο",
+      "country": "Italy"
+    },
+    {
+      "code": "BRI",
+      "city": "Μπάρι",
+      "country": "Italy"
+    },
+    {
+      "code": "BGY",
+      "city": "Μπέργκαμο",
+      "country": "Italy"
+    },
+    {
+      "code": "BLQ",
+      "city": "Μπολόνια",
+      "country": "Italy"
+    },
+    {
+      "code": "NAP",
+      "city": "Νάπολη",
+      "country": "Italy"
+    },
+    {
+      "code": "PSA",
+      "city": "Πίζα",
+      "country": "Italy"
+    },
+    {
+      "code": "FCO",
+      "city": "Ρώμη",
+      "country": "Italy"
+    },
+    {
+      "code": "CIA",
+      "city": "Ρώμη Τσιαμπίνο",
+      "country": "Italy"
+    },
+    {
+      "code": "AHO",
+      "city": "Alghero",
+      "country": "Italy"
+    },
+    {
+      "code": "AOI",
+      "city": "Ancona",
+      "country": "Italy"
+    },
+    {
+      "code": "BDS",
+      "city": "Brindisi",
+      "country": "Italy"
+    },
+    {
+      "code": "CAG",
+      "city": "Cagliari",
+      "country": "Italy"
+    },
+    {
+      "code": "CIY",
+      "city": "Comiso (Sicily)",
+      "country": "Italy"
+    },
+    {
+      "code": "CRV",
+      "city": "Crotone",
+      "country": "Italy"
+    },
+    {
+      "code": "FRL",
+      "city": "Forli",
+      "country": "Italy"
+    },
+    {
+      "code": "GOA",
+      "city": "Genoa",
+      "country": "Italy"
+    },
+    {
+      "code": "SUF",
+      "city": "Lamezia",
+      "country": "Italy"
+    },
+    {
+      "code": "LMP",
+      "city": "Lampedusa",
+      "country": "Italy"
+    },
+    {
+      "code": "LIN",
+      "city": "Milan",
+      "country": "Italy"
+    },
+    {
+      "code": "MIL",
+      "city": "Milan (All Airports)",
+      "country": "Italy"
+    },
+    {
+      "code": "OLB",
+      "city": "Olbia",
+      "country": "Italy"
+    },
+    {
+      "code": "PMO",
+      "city": "Palermo",
+      "country": "Italy"
+    },
+    {
+      "code": "PMF",
+      "city": "Parma",
+      "country": "Italy"
+    },
+    {
+      "code": "PEG",
+      "city": "Perugia",
+      "country": "Italy"
+    },
+    {
+      "code": "PSR",
+      "city": "Pescara",
+      "country": "Italy"
+    },
+    {
+      "code": "REG",
+      "city": "Reggio Calabria",
+      "country": "Italy"
+    },
+    {
+      "code": "RMI",
+      "city": "Rimini",
+      "country": "Italy"
+    },
+    {
+      "code": "ROM",
+      "city": "Rome (All Airports)",
+      "country": "Italy"
+    },
+    {
+      "code": "QSR",
+      "city": "Salerno",
+      "country": "Italy"
+    },
+    {
+      "code": "TPS",
+      "city": "Trapani",
+      "country": "Italy"
+    },
+    {
+      "code": "TRS",
+      "city": "Trieste",
+      "country": "Italy"
+    },
+    {
+      "code": "TRN",
+      "city": "Turin",
+      "country": "Italy"
+    },
+    {
+      "code": "VEN",
+      "city": "Venice (All Airports)",
+      "country": "Italy"
+    },
+    {
+      "code": "VRN",
+      "city": "Verona",
+      "country": "Italy"
+    },
+    {
+      "code": "JER",
+      "city": "Jersey",
+      "country": "Jersey"
+    },
+    {
+      "code": "AMM",
+      "city": "Amman",
+      "country": "Jordan"
+    },
+    {
+      "code": "PRN",
+      "city": "Prishtina",
+      "country": "Kosovo"
+    },
+    {
+      "code": "RIX",
+      "city": "Riga",
+      "country": "Latvia"
+    },
+    {
+      "code": "VNO",
+      "city": "Βίλνιους",
+      "country": "Lithuania"
+    },
+    {
+      "code": "KUN",
+      "city": "Κάουνας",
+      "country": "Lithuania"
+    },
+    {
+      "code": "PLQ",
+      "city": "Palanga",
+      "country": "Lithuania"
+    },
+    {
+      "code": "LUX",
+      "city": "Luxembourg",
+      "country": "Luxembourg"
+    },
+    {
+      "code": "MLA",
+      "city": "Μάλτα",
+      "country": "Malta"
+    },
+    {
+      "code": "RMO",
+      "city": "Chisinau",
+      "country": "Moldova"
+    },
+    {
+      "code": "TGD",
+      "city": "Podgorica",
+      "country": "Montenegro"
+    },
+    {
+      "code": "AGA",
+      "city": "Agadir",
+      "country": "Morocco"
+    },
+    {
+      "code": "BEM",
+      "city": "Beni Mellal",
+      "country": "Morocco"
+    },
+    {
+      "code": "CMN",
+      "city": "Casablanca",
+      "country": "Morocco"
+    },
+    {
+      "code": "VIL",
+      "city": "Dakhla",
+      "country": "Morocco"
+    },
+    {
+      "code": "ESU",
+      "city": "Essaouira",
+      "country": "Morocco"
+    },
+    {
+      "code": "FEZ",
+      "city": "Fez",
+      "country": "Morocco"
+    },
+    {
+      "code": "RAK",
+      "city": "Marrakesh",
+      "country": "Morocco"
+    },
+    {
+      "code": "NDR",
+      "city": "Nador",
+      "country": "Morocco"
+    },
+    {
+      "code": "OZZ",
+      "city": "Ouarzazate",
+      "country": "Morocco"
+    },
+    {
+      "code": "OUD",
+      "city": "Oujda",
+      "country": "Morocco"
+    },
+    {
+      "code": "RBA",
+      "city": "Rabat",
+      "country": "Morocco"
+    },
+    {
+      "code": "TNG",
+      "city": "Tangier",
+      "country": "Morocco"
+    },
+    {
+      "code": "TTU",
+      "city": "Tetouan",
+      "country": "Morocco"
+    },
+    {
+      "code": "EIN",
+      "city": "Αϊντχόβεν",
+      "country": "Netherlands"
+    },
+    {
+      "code": "AMS",
+      "city": "Amsterdam",
+      "country": "Netherlands"
+    },
+    {
+      "code": "NLM",
+      "city": "Eindhoven / Maastricht",
+      "country": "Netherlands"
+    },
+    {
+      "code": "MST",
+      "city": "Maastricht",
+      "country": "Netherlands"
+    },
+    {
+      "code": "OHD",
+      "city": "Ohrid",
+      "country": "North Macedonia"
+    },
+    {
+      "code": "SKP",
+      "city": "Skopje",
+      "country": "North Macedonia"
+    },
+    {
+      "code": "AES",
+      "city": "Alesund",
+      "country": "Norway"
+    },
+    {
+      "code": "BGO",
+      "city": "Bergen",
+      "country": "Norway"
+    },
+    {
+      "code": "HAU",
+      "city": "Haugesund",
+      "country": "Norway"
+    },
+    {
+      "code": "OSL",
+      "city": "Oslo",
+      "country": "Norway"
+    },
+    {
+      "code": "OOS",
+      "city": "Oslo (All Airports)",
+      "country": "Norway"
+    },
+    {
+      "code": "TRF",
+      "city": "Sandefjord",
+      "country": "Norway"
+    },
+    {
+      "code": "SVG",
+      "city": "Stavanger",
+      "country": "Norway"
+    },
+    {
+      "code": "TOS",
+      "city": "Tromso",
+      "country": "Norway"
+    },
+    {
+      "code": "TRD",
+      "city": "Trondheim",
+      "country": "Norway"
+    },
+    {
+      "code": "WMI",
+      "city": "Βαρσοβία",
+      "country": "Poland"
+    },
+    {
+      "code": "WRO",
+      "city": "Βρότσλαβ",
+      "country": "Poland"
+    },
+    {
+      "code": "GDN",
+      "city": "Γκντανσκ",
+      "country": "Poland"
+    },
+    {
+      "code": "KTW",
+      "city": "Κατοβίτσε",
+      "country": "Poland"
+    },
+    {
+      "code": "KRK",
+      "city": "Κρακοβία",
+      "country": "Poland"
+    },
+    {
+      "code": "POZ",
+      "city": "Πόζναν",
+      "country": "Poland"
+    },
+    {
+      "code": "BZG",
+      "city": "Bydgoszcz",
+      "country": "Poland"
+    },
+    {
+      "code": "LCJ",
+      "city": "Lodz",
+      "country": "Poland"
+    },
+    {
+      "code": "LUZ",
+      "city": "Lublin",
+      "country": "Poland"
+    },
+    {
+      "code": "SZY",
+      "city": "Olsztyn",
+      "country": "Poland"
+    },
+    {
+      "code": "RZE",
+      "city": "Rzeszow",
+      "country": "Poland"
+    },
+    {
+      "code": "SZZ",
+      "city": "Szczecin",
+      "country": "Poland"
+    },
+    {
+      "code": "WAW",
+      "city": "Warsaw",
+      "country": "Poland"
+    },
+    {
+      "code": "WSW",
+      "city": "Warsaw Any",
+      "country": "Poland"
+    },
+    {
+      "code": "RDO",
+      "city": "Warsaw Radom",
+      "country": "Poland"
+    },
+    {
+      "code": "FAO",
+      "city": "Faro",
+      "country": "Portugal"
+    },
+    {
+      "code": "FNC",
+      "city": "Funchal",
+      "country": "Portugal"
+    },
+    {
+      "code": "LIS",
+      "city": "Lisbon",
+      "country": "Portugal"
+    },
+    {
+      "code": "OPO",
+      "city": "Porto",
+      "country": "Portugal"
+    },
+    {
+      "code": "OTP",
+      "city": "Βουκουρέστι",
+      "country": "Romania"
+    },
+    {
+      "code": "ARW",
+      "city": "Arad",
+      "country": "Romania"
+    },
+    {
+      "code": "BCM",
+      "city": "Bacau",
+      "country": "Romania"
+    },
+    {
+      "code": "GHV",
+      "city": "Brasov",
+      "country": "Romania"
+    },
+    {
+      "code": "BBU",
+      "city": "Bucharest Baneasa",
+      "country": "Romania"
+    },
+    {
+      "code": "CLJ",
+      "city": "Cluj",
+      "country": "Romania"
+    },
+    {
+      "code": "CND",
+      "city": "Constanta",
+      "country": "Romania"
+    },
+    {
+      "code": "CRA",
+      "city": "Craiova",
+      "country": "Romania"
+    },
+    {
+      "code": "IAS",
+      "city": "Iasi",
+      "country": "Romania"
+    },
+    {
+      "code": "OMR",
+      "city": "Oradea",
+      "country": "Romania"
+    },
+    {
+      "code": "SUJ",
+      "city": "Satu Mare",
+      "country": "Romania"
+    },
+    {
+      "code": "SBZ",
+      "city": "Sibiu",
+      "country": "Romania"
+    },
+    {
+      "code": "SCV",
+      "city": "Suceava",
+      "country": "Romania"
+    },
+    {
+      "code": "TGM",
+      "city": "Targu Mures",
+      "country": "Romania"
+    },
+    {
+      "code": "TSR",
+      "city": "Timisoara",
+      "country": "Romania"
+    },
+    {
+      "code": "JED",
+      "city": "Jeddah",
+      "country": "Saudi Arabia"
+    },
+    {
+      "code": "BEG",
+      "city": "Belgrade",
+      "country": "Serbia"
+    },
+    {
+      "code": "INI",
+      "city": "Niš",
+      "country": "Serbia"
+    },
+    {
+      "code": "BTS",
+      "city": "Μπρατισλάβα",
+      "country": "Slovakia"
+    },
+    {
+      "code": "KSC",
+      "city": "Kosice",
+      "country": "Slovakia"
+    },
+    {
+      "code": "TAT",
+      "city": "Poprad-Tatry",
+      "country": "Slovakia"
+    },
+    {
+      "code": "LJU",
+      "city": "Ljubljana",
+      "country": "Slovenia"
+    },
+    {
+      "code": "ALC",
+      "city": "Alicante",
+      "country": "Spain"
+    },
+    {
+      "code": "LEI",
+      "city": "Almeria",
+      "country": "Spain"
+    },
+    {
+      "code": "OVD",
+      "city": "Asturias",
+      "country": "Spain"
+    },
+    {
+      "code": "BCN",
+      "city": "Barcelona",
+      "country": "Spain"
+    },
+    {
+      "code": "BIO",
+      "city": "Bilbao",
+      "country": "Spain"
+    },
+    {
+      "code": "CDT",
+      "city": "Castellon",
+      "country": "Spain"
+    },
+    {
+      "code": "FUE",
+      "city": "Fuerteventura",
+      "country": "Spain"
+    },
+    {
+      "code": "GRO",
+      "city": "Girona",
+      "country": "Spain"
+    },
+    {
+      "code": "LPA",
+      "city": "Gran Canaria",
+      "country": "Spain"
+    },
+    {
+      "code": "GRX",
+      "city": "Granada",
+      "country": "Spain"
+    },
+    {
+      "code": "IBZ",
+      "city": "Ibiza",
+      "country": "Spain"
+    },
+    {
+      "code": "ACE",
+      "city": "Lanzarote",
+      "country": "Spain"
+    },
+    {
+      "code": "MAD",
+      "city": "Madrid",
+      "country": "Spain"
+    },
+    {
+      "code": "AGP",
+      "city": "Malaga",
+      "country": "Spain"
+    },
+    {
+      "code": "MAH",
+      "city": "Menorca",
+      "country": "Spain"
+    },
+    {
+      "code": "RMU",
+      "city": "Murcia",
+      "country": "Spain"
+    },
+    {
+      "code": "MJV",
+      "city": "Murcia",
+      "country": "Spain"
+    },
+    {
+      "code": "PMI",
+      "city": "Palma",
+      "country": "Spain"
+    },
+    {
+      "code": "REU",
+      "city": "Reus",
+      "country": "Spain"
+    },
+    {
+      "code": "SDR",
+      "city": "Santander",
+      "country": "Spain"
+    },
+    {
+      "code": "SCQ",
+      "city": "Santiago",
+      "country": "Spain"
+    },
+    {
+      "code": "SVQ",
+      "city": "Seville",
+      "country": "Spain"
+    },
+    {
+      "code": "TFS",
+      "city": "Tenerife",
+      "country": "Spain"
+    },
+    {
+      "code": "TFN",
+      "city": "Tenerife Norte (Canary Islands)",
+      "country": "Spain"
+    },
+    {
+      "code": "VLC",
+      "city": "Valencia",
+      "country": "Spain"
+    },
+    {
+      "code": "VIT",
+      "city": "Vitoria-Gasteiz",
+      "country": "Spain"
+    },
+    {
+      "code": "ZAZ",
+      "city": "Zaragoza",
+      "country": "Spain"
+    },
+    {
+      "code": "GOT",
+      "city": "Γκέτεμποργκ",
+      "country": "Sweden"
+    },
+    {
+      "code": "ARN",
+      "city": "Στοκχόλμη",
+      "country": "Sweden"
+    },
+    {
+      "code": "MMX",
+      "city": "Malmo",
+      "country": "Sweden"
+    },
+    {
+      "code": "STO",
+      "city": "Stockholm (All Airports)",
+      "country": "Sweden"
+    },
+    {
+      "code": "NYO",
+      "city": "Stockholm Skavsta",
+      "country": "Sweden"
+    },
+    {
+      "code": "VST",
+      "city": "Vasteras",
+      "country": "Sweden"
+    },
+    {
+      "code": "VXO",
+      "city": "Vaxjo",
+      "country": "Sweden"
+    },
+    {
+      "code": "BSL",
+      "city": "Basel",
+      "country": "Switzerland"
+    },
+    {
+      "code": "GVA",
+      "city": "Geneva",
+      "country": "Switzerland"
+    },
+    {
+      "code": "ZRH",
+      "city": "Zurich",
+      "country": "Switzerland"
+    },
+    {
+      "code": "BJV",
+      "city": "Bodrum",
+      "country": "Turkey"
+    },
+    {
+      "code": "DLM",
+      "city": "Dalaman",
+      "country": "Turkey"
+    },
+    {
+      "code": "ADB",
+      "city": "Izmir",
+      "country": "Turkey"
+    },
+    {
+      "code": "ESB",
+      "city": "Ankara",
+      "country": "Türkiye"
+    },
+    {
+      "code": "AYT",
+      "city": "Antalya",
+      "country": "Türkiye"
+    },
+    {
+      "code": "IST",
+      "city": "Istanbul",
+      "country": "Türkiye"
+    },
+    {
+      "code": "EMA",
+      "city": "Ανατ. Μίντλαντς",
+      "country": "UK"
+    },
+    {
+      "code": "EDI",
+      "city": "Εδιμβούργο",
+      "country": "UK"
+    },
+    {
+      "code": "LPL",
+      "city": "Λίβερπουλ",
+      "country": "UK"
+    },
+    {
+      "code": "LBA",
+      "city": "Λιντς",
+      "country": "UK"
+    },
+    {
+      "code": "STN",
+      "city": "Λονδίνο",
+      "country": "UK"
+    },
+    {
+      "code": "LTN",
+      "city": "Λονδίνο",
+      "country": "UK"
+    },
+    {
+      "code": "MAN",
+      "city": "Μάντσεστερ",
+      "country": "UK"
+    },
+    {
+      "code": "BHX",
+      "city": "Μπέρμιγχαμ",
+      "country": "UK"
+    },
+    {
+      "code": "BOH",
+      "city": "Μπόρνμουθ",
+      "country": "UK"
+    },
+    {
+      "code": "NCL",
+      "city": "Νιούκαστλ",
+      "country": "UK"
+    },
+    {
+      "code": "AUH",
+      "city": "Abu Dhabi",
+      "country": "United Arab Emirates"
+    },
+    {
+      "code": "DXB",
+      "city": "Dubai",
+      "country": "United Arab Emirates"
+    },
+    {
+      "code": "ABZ",
+      "city": "Aberdeen",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "BFS",
+      "city": "Belfast",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "BRS",
+      "city": "Bristol",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "CWL",
+      "city": "Cardiff",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "EXT",
+      "city": "Exeter",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "GLA",
+      "city": "Glasgow",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "PIK",
+      "city": "Glasgow",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "INV",
+      "city": "Inverness",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "LGW",
+      "city": "London",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "LON",
+      "city": "London (All Airports)",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "NQY",
+      "city": "Newquay",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "NWI",
+      "city": "Norwich",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "SEN",
+      "city": "Southend",
+      "country": "United Kingdom"
+    },
+    {
+      "code": "MME",
+      "city": "Teesside",
+      "country": "United Kingdom"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+name = "rfp-fare-proxy"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+# Secrets are uploaded with:  wrangler secret put TRANSAVIA_KEY
+#                             wrangler secret put TRAVELPAYOUTS_TOKEN
+#                             wrangler secret put EASYJET_COOKIES
+# EASYJET_COOKIES is the `Cookie:` header from a browser session that passed
+# easyJet's Akamai challenge. Note that Cloudflare Worker egress is a
+# datacenter IP and easyJet usually blocks those even with a valid cookie.
+# Do not put keys in this file.
