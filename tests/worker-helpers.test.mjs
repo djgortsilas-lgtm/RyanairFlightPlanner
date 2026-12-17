@@ -44,6 +44,9 @@ test('getOvernightWait always adds a full day', () => {
 test('getLegWait does not double-count overnight waits', () => {
   assert.equal(w.getLegWait({ type: 'via1n', arr1: '22:00', dep2: '07:00' }), 9);
   assert.equal(w.getLegWait({ type: 'via1n', arr1: '08:00', dep2: '09:00' }), 25);
+  assert.equal(w.getLegWait({ type: 'via2n', arr1: '22:00', dep2: '07:00' }), 33);
+  assert.equal(w.getLegWait({ type: 'via2n', arr1: '14:00', dep2: '10:00' }), 44);
+  assert.equal(w.getLegWait({ type: 'via2n', arr1: '08:00', dep2: '09:00' }), 49);
   assert.equal(w.getLegWait({ type: 'via', arr1: '22:00', dep2: '07:00' }), 9);
   assert.equal(w.getLegWait({ type: 'direct', arr1: '10:00', dep2: null }), null);
   assert.equal(w.getLegWait(null), null);
@@ -109,7 +112,9 @@ test('fetchWithRetry retries directly and never falls back to public CORS proxie
   w.fetch = async (url) => { calls.push(String(url)); throw new Error('net'); };
   try {
     await assert.rejects(() => w.fetchWithRetry('https://www.ryanair.com/test', 0), /net/);
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 1);
+    await assert.rejects(() => w.fetchWithRetry('https://www.ryanair.com/test', 2), /net/);
+    assert.equal(calls.length, 4);
     assert.ok(calls.every(u => u === 'https://www.ryanair.com/test'));
   } finally {
     w.fetch = origFetch;

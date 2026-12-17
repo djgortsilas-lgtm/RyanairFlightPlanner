@@ -33,6 +33,11 @@ const ALLOWED_HOSTS = new Set([
   'api.frankfurter.app',
   'api.frankfurter.dev'
 ]);
+const PROVIDER_HOSTS = {
+  transavia: 'api.transavia.com',
+  travelpayouts: 'api.travelpayouts.com',
+  easyjet: 'www.easyjet.com'
+};
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -105,6 +110,9 @@ async function proxy(req, res, reqUrl) {
   }
 
   const provider = reqUrl.searchParams.get('provider');
+  if (provider && PROVIDER_HOSTS[provider] && PROVIDER_HOSTS[provider] !== t.hostname) {
+    return sendJson(res, 403, { error: 'provider_host_mismatch', provider, host: t.hostname });
+  }
   const headers = {};
   if (req.headers['content-type']) headers['content-type'] = req.headers['content-type'];
   headers['accept'] = req.headers['accept'] || 'application/json';

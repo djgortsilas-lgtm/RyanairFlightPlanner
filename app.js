@@ -7,7 +7,7 @@ try { currentTheme = localStorage.getItem('rfpTheme') || 'dark'; } catch (e) {}
 if (currentTheme !== 'light' && currentTheme !== 'dark') currentTheme = 'dark';
 
 /* Single source of truth for the displayed app version. Bump on every change. */
-const APP_VERSION = 'v.1.6';
+const APP_VERSION = 'v.1.9';
 
 const I18N = {
   origin: { el: 'Αφετηρία:', en: 'Origin:' },
@@ -71,6 +71,7 @@ const I18N = {
   wait3to6: { el: '3-6 ώρες', en: '3-6 hours' },
   wait6to9: { el: '6-9 ώρες', en: '6-9 hours' },
   wait9to24: { el: '9-24 ώρες', en: '9-24 hours' },
+  wait24to48: { el: '24-48 ώρες', en: '24-48 hours' },
   waitAt: { el: 'αναμονή', en: 'wait' },
   depCol: { el: 'Αναχώρηση', en: 'Departure' },
   retCol: { el: 'Επιστροφή', en: 'Return' },
@@ -280,12 +281,38 @@ function airportByCode(code) {
   return catalogAllAirports().find(a => a.code === code);
 }
 
+/* The merged catalogs contain some Greek city names in destination entries.
+   English mode falls back to a reverse lookup so it never displays Greek. */
+let greekCityReverse = null;
+let greekCityReverseSource = null;
+function englishCityName(name) {
+  if (!name || !data || !data.greekCityNames) return name;
+  if (greekCityReverseSource !== data) {
+    greekCityReverse = {};
+    for (const [en, el] of Object.entries(data.greekCityNames)) {
+      if (el && !greekCityReverse[el]) greekCityReverse[el] = en;
+    }
+    greekCityReverseSource = data;
+  }
+  return greekCityReverse[name] || name;
+}
+
 function cityName(code, fallback) {
   const airport = airportByCode(code);
-  const english = fallback || (airport && airport.city) || code;
-  if (!data) return english;
-  if (currentLang === 'en') return english;
-  return getGreekName(code, english);
+  const raw = fallback || (airport && airport.city) || code;
+  if (!data) return raw;
+  if (currentLang === 'en') return englishCityName(raw);
+  return getGreekName(code, raw);
+}
+
+/* Airport code plus city name, used wherever the connection route is shown
+   so the result is readable without knowing IATA codes. */
+function placeLabel(code, fallback) {
+  if (!code) return '';
+  const label = cityName(code, fallback);
+  return label && label !== code
+    ? `${escHtml(code)} <span class="place-city">(${escHtml(label)})</span>`
+    : escHtml(code);
 }
 
 function getGreekName(code, fallback) {
@@ -668,7 +695,30 @@ async function search() {
   const content = document.getElementById('resultsContent');
   content.innerHTML = `<div class="loading"><div class="plane-loader" aria-hidden="true"><span class="plane-ping"></span><span class="plane-ping plane-ping-late"></span><svg class="plane-icon" viewBox="0 0 24 24"><path fill="url(#planeGrad)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div><div class="progress-text" id="progText" role="status" aria-live="polite">${t('fetchingReal')}</div><div class="progress-bar"><div class="progress-bar-fill" id="progBar" style="width:0%"></div></div><div class="cancel-row"><button class="btn btn-secondary btn-mini" id="cancelBtn" onclick="cancelSearch()">${t('cancel')}</button></div></div>`;
 
-  if (!searchWorker) searchWorker = new Worker('worker.js');
+  if (!searchWorker) {
+    try {
+      searchWorker = new Worker(`worker.js?v=${APP_VERSION}`);
+    } catch (err) {
+      handleSearchError(t('error'));
+      return;
+    }
+    /* A worker that fails to load or throws outside its own handler would
+       otherwise leave the form disabled forever. */
+    searchWorker.onerror = function () {
+      if (searchWorker) {
+        searchWorker.terminate();
+        searchWorker = null;
+      }
+      handleSearchError(t('error'));
+    };
+    searchWorker.onmessageerror = function () {
+      if (searchWorker) {
+        searchWorker.terminate();
+        searchWorker = null;
+      }
+      handleSearchError(t('error'));
+    };
+  }
   
   searchWorker.onmessage = function(e) {
     const { type, payload } = e.data;
@@ -815,7 +865,7 @@ function legLine(from, to, date, dep, arr, price, wait, provider) {
   const p = price == null ? '' : `<span class="leg-price">${fmtEuro(price)}</span>`;
   const w = wait == null ? '' : `<span class="leg-wait">${t('waitAt')} ${fmtWait(wait)}</span>`;
   const d = date ? `<span class="leg-date">${fmtDate(date)}</span>` : '';
-  return `<div class="leg-line"><span class="leg-route">${escHtml(from)} <span class="route-arrow">&rarr;</span> ${escHtml(to)}</span>${airlineBadge(provider)}${d}<span class="leg-time">${timeSpan(dep, arr)}</span>${w}${p}</div>`;
+  return `<div class="leg-line"><span class="leg-route">${placeLabel(from)} <span class="route-arrow">&rarr;</span> ${placeLabel(to)}</span>${airlineBadge(provider)}${d}<span class="leg-time">${timeSpan(dep, arr)}</span>${w}${p}</div>`;
 }
 
 /* Detailed itinerary for a multi-destination row: every leg with its date,
@@ -968,12 +1018,13 @@ function renderResults() {
     ? `<th>#</th><th>${t('destCol')}</th>${isMulti ? `<th>${t('routeCol')}</th>` : ''}<th>${t('depCol')}</th><th class="num">${t('totalCol')}</th>`
     : `<th>#</th><th>${t('destCol')}</th>${isMulti ? `<th>${t('routeCol')}</th>` : ''}<th>${t('depCol')}</th><th>${t('retCol')}</th><th class="num">${t('nightsCol')}</th><th class="num">${t('outCol')}</th><th class="num">${t('inCol')}</th><th class="num">${t('totalCol')}</th>`;
 
-  const legHtml = (route, from, to) => {
+  const legHtml = (route, from, to, toFallback) => {
     if (!route) return '';
+    const toLabel = placeLabel(to, toFallback);
     if (route.intCode) {
-      return `${escHtml(from)} <span class="route-arrow">&rarr;</span> <span class="via-badge">${escHtml(route.intCode)}</span> <span class="route-arrow">&rarr;</span> ${escHtml(to)}`;
+      return `${placeLabel(from)} <span class="route-arrow">&rarr;</span> <span class="via-badge">${placeLabel(route.intCode)}</span> <span class="route-arrow">&rarr;</span> ${toLabel}`;
     }
-    return `${escHtml(from)} <span class="route-arrow">&rarr;</span> ${escHtml(to)} <span class="route-dim">(${t('directLabel')})</span>`;
+    return `${placeLabel(from)} <span class="route-arrow">&rarr;</span> ${toLabel} <span class="route-dim">(${t('directLabel')})</span>`;
   };
 
   /* calendar first (round-trip only), then the detailed list */
@@ -985,7 +1036,7 @@ function renderResults() {
     let cell = `<td><span class="rank-badge ${rc}">${i+1}</span></td>`;
     cell += `<td><div class="dest-cell"><span class="code-badge">${escHtml(r.destCode)}</span><span>${escHtml(cityName(r.destCode, r.destName))}</span></div></td>`;
     if (isMulti) {
-      const out = legHtml(r.outRoute, origin, r.destCode);
+      const out = legHtml(r.outRoute, origin, r.destCode, r.destName);
       const ret = r.retRoute ? legHtml(r.retRoute, r.destCode, origin) : '';
       cell += `<td class="route-cell"><span class="route-leg">${out}</span>${ret ? `<span class="route-leg route-leg-ret">${ret}</span>` : ''}${itineraryHtml(r)}</td>`;
     }
@@ -1068,10 +1119,10 @@ function filterSimpleWait() {
 
 /* A connection longer than this is not a usable itinerary, so those rows
    are dropped whatever the filter says. */
-const MAX_WAIT_HOURS = 24;
+const MAX_WAIT_HOURS = 48;
 const MAX_RENDER_ROWS = 500;
 
-/* Does a layover fall inside the selected 1-3 / 3-6 / 6-9 / 9-24 band? */
+/* Does a layover fall inside the selected 1-3 / 3-6 / 6-9 / 9-24 / 24-48 band? */
 function waitInBand(hours, band) {
   if (band === 'ALL') return true;
   if (hours == null) return false;
@@ -1079,7 +1130,8 @@ function waitInBand(hours, band) {
   if (band === '1-3') return h >= 1 && h < 3;
   if (band === '3-6') return h >= 3 && h < 6;
   if (band === '6-9') return h >= 6 && h < 9;
-  if (band === '9-24') return h >= 9 && h <= MAX_WAIT_HOURS;
+  if (band === '9-24') return h >= 9 && h < 24;
+  if (band === '24-48') return h >= 24 && h <= MAX_WAIT_HOURS;
   return true;
 }
 
@@ -1175,11 +1227,11 @@ function applyResultFilters(ow) {
 
   if (waitSel) {
     if (hasLayovers) {
-      if (simpleFilterWait !== 'ALL' && !['1-3', '3-6', '6-9', '9-24'].includes(simpleFilterWait)) simpleFilterWait = 'ALL';
+      if (simpleFilterWait !== 'ALL' && !['1-3', '3-6', '6-9', '9-24', '24-48'].includes(simpleFilterWait)) simpleFilterWait = 'ALL';
       const sig = `w|${currentLang}`;
       if (waitSel.dataset.sig !== sig) {
         waitSel.innerHTML = `<option value="ALL">${escHtml(t('waitAll'))}</option>`
-          + [['1-3', 'wait1to3'], ['3-6', 'wait3to6'], ['6-9', 'wait6to9'], ['9-24', 'wait9to24']]
+          + [['1-3', 'wait1to3'], ['3-6', 'wait3to6'], ['6-9', 'wait6to9'], ['9-24', 'wait9to24'], ['24-48', 'wait24to48']]
             .map(([v, k]) => `<option value="${v}">${escHtml(t(k))}</option>`).join('');
         waitSel.dataset.sig = sig;
       }

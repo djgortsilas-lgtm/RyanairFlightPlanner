@@ -848,9 +848,11 @@ tbody tr:last-child td { border-bottom: none; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 .dest-cell { display: flex; align-items: center; gap: 9px; }
-.route-cell { white-space: nowrap; }
+.route-cell { white-space: normal; }
 .route-leg { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-2); }
 .route-leg-ret { margin-top: 2px; }
+.place-city { font-size: 0.9em; font-weight: 600; color: var(--text-2); letter-spacing: 0; }
+.route-leg .place-city, .via-badge .place-city { color: inherit; opacity: 0.88; }
 .route-arrow { color: var(--text-3); padding: 0 2px; }
 .route-dim { color: var(--text-3); font-weight: 500; font-size: 0.74rem; }
 

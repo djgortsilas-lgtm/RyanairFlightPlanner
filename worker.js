@@ -50,11 +50,15 @@ function parseClock(t) {
 /* Wait from an arrival clock time to the next day's departure clock time.
    Unlike getWaitHours() this always adds a full day, so it must not guess
    "same day" when the departure clock is earlier than the arrival clock. */
-function getOvernightWait(arr, dep) {
+function getMultiDayWait(arr, dep, days) {
     const a = parseClock(arr);
     const d = parseClock(dep);
     if (a == null || d == null) return null;
-    return (24 * 60 - a + d) / 60;
+    return (days * 24 * 60 - a + d) / 60;
+}
+
+function getOvernightWait(arr, dep) {
+    return getMultiDayWait(arr, dep, 1);
 }
 
 function getWaitHours(arr, dep) {
@@ -66,9 +70,12 @@ function getWaitHours(arr, dep) {
     return mins / 60;
 }
 
+const MAX_CONNECTION_WAIT_HOURS = 48;
+
 function getLegWait(route) {
     if (!route || !route.arr1 || !route.dep2) return null;
-    if (route.type === 'via1n') return getOvernightWait(route.arr1, route.dep2);
+    const multi = /^via(\d+)n$/.exec(route.type || '');
+    if (multi) return getMultiDayWait(route.arr1, route.dep2, Number(multi[1]));
     return getWaitHours(route.arr1, route.dep2);
 }
 
@@ -89,7 +96,7 @@ function getRouteMaxWait(outRoute, retRoute) {
 async function fetchWithRetry(url, retries = 2) {
     if (proxyBase) return proxyFetch(url, { retries });
     let lastErr;
-    for (let attempt = 0; attempt <= 1; attempt++) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 15000);
         try {
@@ -105,7 +112,7 @@ async function fetchWithRetry(url, retries = 2) {
         } finally {
             clearTimeout(timer);
         }
-        if (attempt === 0) await new Promise(r => setTimeout(r, 800));
+        if (attempt < retries) await new Promise(r => setTimeout(r, 800));
     }
     throw lastErr || new Error('Request failed');
 }
@@ -751,7 +758,11 @@ async function runPool(items, limit, worker) {
 
 async function performMultiDestSearch(origin, destList, dFrom, dTo, minN, maxN, wk, isOneWay, masterAirports, routeMap) {
     const allResults = [];
-    const months = getMonthsInRange(dFrom, dTo);
+    /* Overnight connections can place the second leg up to two days after the
+       outbound date, so fetch two extra days past the requested window. The
+       result loops still stop at dTo. */
+    const fetchTo = addDays(dTo, 2);
+    const months = getMonthsInRange(dFrom, fetchTo);
     const rm = buildRouteSets(routeMap);
     const hasEdge = (a, b) => { const s = rm[a]; return s === undefined ? true : s.has(b); };
 
@@ -770,11 +781,11 @@ async function performMultiDestSearch(origin, destList, dFrom, dTo, minN, maxN, 
 
     await runPool(pool, CONCURRENCY, async (airport) => {
         if (hasEdge(origin, airport.code)) {
-            const outMap = await ensureTripFares(origin, airport.code, months, dFrom, dTo);
+            const outMap = await ensureTripFares(origin, airport.code, months, dFrom, fetchTo);
             if (Object.keys(outMap).length > 0) viableOutbound.add(airport.code);
         }
         if (!isOneWay && hasEdge(airport.code, origin)) {
-            const retMap = await ensureTripFares(airport.code, origin, months, dFrom, dTo);
+            const retMap = await ensureTripFares(airport.code, origin, months, dFrom, fetchTo);
             if (Object.keys(retMap).length > 0) viableReturn.add(airport.code);
         }
         scanned++;
@@ -800,10 +811,10 @@ async function performMultiDestSearch(origin, destList, dFrom, dTo, minN, maxN, 
         
         // Fetch and cache connections
         await Promise.all([
-            ...outCandidates.map(c => ensureTripFares(c, destCode, months, dFrom, dTo)),
-            ...retCandidates.map(c => ensureTripFares(destCode, c, months, dFrom, dTo)),
-            ensureTripFares(origin, destCode, months, dFrom, dTo),
-            isOneWay ? Promise.resolve() : ensureTripFares(destCode, origin, months, dFrom, dTo)
+            ...outCandidates.map(c => ensureTripFares(c, destCode, months, dFrom, fetchTo)),
+            ...retCandidates.map(c => ensureTripFares(destCode, c, months, dFrom, fetchTo)),
+            ensureTripFares(origin, destCode, months, dFrom, fetchTo),
+            isOneWay ? Promise.resolve() : ensureTripFares(destCode, origin, months, dFrom, fetchTo)
         ]);
 
         postProgress(phase2Base + (di / targets.length) * 10, 'progressConnectingVia', { city: destName });
@@ -840,10 +851,30 @@ async function performMultiDestSearch(origin, destList, dFrom, dTo, minN, maxN, 
                     if (!leg1) continue;
                     const leg2 = tripFares[ic]?.[destCode]?.[odNext];
                     if (!leg2) continue;
+                    const wait = getMultiDayWait(leg1.arr, leg2.dep, 1);
+                    if (wait == null || wait > MAX_CONNECTION_WAIT_HOURS) continue;
                     const total = leg1.price + leg2.price;
                     if (total < bestOutCost) {
                         bestOutCost = total;
                         bestOutRoute = { type: 'via1n', intCode: ic, arrDate: odNext, leg1Price: leg1.price, leg2Price: leg2.price, dep1: leg1.dep, arr1: leg1.arr, dep2: leg2.dep, arr2: leg2.arr, provider1: leg1.provider, provider2: leg2.provider, price: total, legs: 2 };
+                    }
+                }
+            }
+
+            /* Two nights at the connecting airport, capped at 48 hours. */
+            const odNext2 = formatDate(addDays(d, 2));
+            if (odNext2 <= formatDate(addDays(dTo, 2))) {
+                for (const ic of outCandidates) {
+                    const leg1 = tripFares[origin]?.[ic]?.[ods];
+                    if (!leg1) continue;
+                    const leg2 = tripFares[ic]?.[destCode]?.[odNext2];
+                    if (!leg2) continue;
+                    const wait = getMultiDayWait(leg1.arr, leg2.dep, 2);
+                    if (wait == null || wait > MAX_CONNECTION_WAIT_HOURS) continue;
+                    const total = leg1.price + leg2.price;
+                    if (total < bestOutCost) {
+                        bestOutCost = total;
+                        bestOutRoute = { type: 'via2n', intCode: ic, arrDate: odNext2, leg1Price: leg1.price, leg2Price: leg2.price, dep1: leg1.dep, arr1: leg1.arr, dep2: leg2.dep, arr2: leg2.arr, provider1: leg1.provider, provider2: leg2.provider, price: total, legs: 2 };
                     }
                 }
             }
@@ -901,7 +932,9 @@ async function performMultiDestSearch(origin, destList, dFrom, dTo, minN, maxN, 
                                 const leg1 = tripFares[destCode]?.[ic]?.[rPrev];
                                 if (!leg1) continue;
                                 const leg2 = tripFares[ic]?.[origin]?.[rds];
-                                if (!leg2 || !connects(leg1.arr, leg2.dep)) continue;
+                                if (!leg2) continue;
+                                const wait = getMultiDayWait(leg1.arr, leg2.dep, 1);
+                                if (wait == null || wait > MAX_CONNECTION_WAIT_HOURS) continue;
                                 if (!canDepartAfter(rPrev, leg1.dep || null, outArrDate, outArrTime)) continue;
                                 const total = leg1.price + leg2.price;
                                 if (total < bestRetCost) {
@@ -911,6 +944,33 @@ async function performMultiDestSearch(origin, destList, dFrom, dTo, minN, maxN, 
                             }
                             if (bestRetRoute) {
                                 allResults.push(packMultiDest(destCode, destName, ods, rds, prevNights, bestOutRoute, bestRetRoute));
+                            }
+                        }
+                    }
+
+                    /* Two-night return connection: leave the destination on
+                       rPrev2 and arrive back on rds; wait is capped at 48h. */
+                    const rPrev2 = formatDate(addDays(rd, -2));
+                    if (rPrev2 >= ods) {
+                        const prev2Nights = daysBetween(d, new Date(rPrev2 + 'T00:00:00'));
+                        if (prev2Nights >= minN && prev2Nights <= maxN) {
+                            let bestRetCost = Infinity, bestRetRoute = null;
+                            for (const ic of retCandidates) {
+                                const leg1 = tripFares[destCode]?.[ic]?.[rPrev2];
+                                if (!leg1) continue;
+                                const leg2 = tripFares[ic]?.[origin]?.[rds];
+                                if (!leg2) continue;
+                                const wait = getMultiDayWait(leg1.arr, leg2.dep, 2);
+                                if (wait == null || wait > MAX_CONNECTION_WAIT_HOURS) continue;
+                                if (!canDepartAfter(rPrev2, leg1.dep || null, outArrDate, outArrTime)) continue;
+                                const total = leg1.price + leg2.price;
+                                if (total < bestRetCost) {
+                                    bestRetCost = total;
+                                    bestRetRoute = { type: 'via2n', intCode: ic, depDate: rPrev2, leg1Price: leg1.price, leg2Price: leg2.price, dep1: leg1.dep, arr1: leg1.arr, dep2: leg2.dep, arr2: leg2.arr, provider1: leg1.provider, provider2: leg2.provider, price: total, legs: 2 };
+                                }
+                            }
+                            if (bestRetRoute) {
+                                allResults.push(packMultiDest(destCode, destName, ods, rds, prev2Nights, bestOutRoute, bestRetRoute));
                             }
                         }
                     }

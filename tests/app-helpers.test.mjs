@@ -66,17 +66,28 @@ test('fmtWait rounds minutes with carry instead of producing 60m', () => {
   assert.equal(evalIn(`fmtWait(null)`), '');
 });
 
-test('cityName returns English in EN and Greek in EL', () => {
+test('cityName and placeLabel return English in EN and Greek in EL', () => {
   evalIn(`
-    data = { greekCodeNames: { STN: 'Λονδίνο' }, greekCityNames: { London: 'Λονδίνο' } };
-    airportIndex = new Map([['STN', { code: 'STN', city: 'London' }]]);
+    data = { greekCodeNames: { STN: 'Λονδίνο' }, greekCityNames: { London: 'Λονδίνο', Vienna: 'Βιέννη' } };
+    airportIndex = new Map([
+      ['STN', { code: 'STN', city: 'London' }],
+      ['VIE', { code: 'VIE', city: 'Βιέννη' }]
+    ]);
   `);
   evalIn(`currentLang = 'en'`);
   assert.equal(evalIn(`cityName('STN')`), 'London');
   assert.equal(evalIn(`cityName('XXX', 'Fallback')`), 'Fallback');
+  assert.equal(evalIn(`cityName('VIE')`), 'Vienna');
+  assert.equal(evalIn(`cityName('XXX', 'Βιέννη')`), 'Vienna');
+  assert.equal(evalIn(`placeLabel('STN')`), 'STN <span class="place-city">(London)</span>');
+  assert.equal(evalIn(`placeLabel('VIE')`), 'VIE <span class="place-city">(Vienna)</span>');
+  assert.equal(evalIn(`placeLabel('XXX', 'Fallback')`), 'XXX <span class="place-city">(Fallback)</span>');
+  assert.equal(evalIn(`placeLabel('')`), '');
   evalIn(`currentLang = 'el'`);
   assert.equal(evalIn(`cityName('STN')`), 'Λονδίνο');
+  assert.equal(evalIn(`cityName('VIE')`), 'Βιέννη');
   assert.equal(evalIn(`cityName('XXX', 'Fallback')`), 'Fallback');
+  assert.equal(evalIn(`placeLabel('STN')`), 'STN <span class="place-city">(Λονδίνο)</span>');
   evalIn(`data = null; airportIndex = null;`);
 });
 
@@ -88,8 +99,13 @@ test('waitInBand uses half-open ranges and caps the last band at MAX_WAIT_HOURS'
   assert.equal(evalIn(`waitInBand(8.5, '6-9')`), true);
   assert.equal(evalIn(`waitInBand(9, '6-9')`), false);
   assert.equal(evalIn(`waitInBand(9, '9-24')`), true);
-  assert.equal(evalIn(`waitInBand(24, '9-24')`), true);
-  assert.equal(evalIn(`waitInBand(24.5, '9-24')`), false);
+  assert.equal(evalIn(`waitInBand(23.99, '9-24')`), true);
+  assert.equal(evalIn(`waitInBand(24, '9-24')`), false);
+  assert.equal(evalIn(`waitInBand(24, '24-48')`), true);
+  assert.equal(evalIn(`waitInBand(33, '24-48')`), true);
+  assert.equal(evalIn(`waitInBand(48, '24-48')`), true);
+  assert.equal(evalIn(`waitInBand(48.5, '24-48')`), false);
+  assert.equal(evalIn(`waitInBand(48, '9-24')`), false);
   assert.equal(evalIn(`waitInBand(null, '1-3')`), false);
 });
 

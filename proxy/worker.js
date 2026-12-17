@@ -27,6 +27,12 @@ const ALLOWED_HOSTS = new Set([
   'api.frankfurter.app',
   'api.frankfurter.dev'
 ]);
+/* Secrets and session cookies are bound to the exact host that needs them. */
+const PROVIDER_HOSTS = {
+  transavia: 'api.transavia.com',
+  travelpayouts: 'api.travelpayouts.com',
+  easyjet: 'www.easyjet.com'
+};
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -84,6 +90,9 @@ export default {
     }
 
     const provider = reqUrl.searchParams.get('provider');
+    if (provider && PROVIDER_HOSTS[provider] && PROVIDER_HOSTS[provider] !== t.hostname) {
+      return json({ error: 'provider_host_mismatch', provider, host: t.hostname }, 403);
+    }
     const headers = new Headers();
     const accept = request.headers.get('accept');
     if (accept) headers.set('accept', accept);
