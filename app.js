@@ -7,12 +7,13 @@ try { currentTheme = localStorage.getItem('rfpTheme') || 'dark'; } catch (e) {}
 if (currentTheme !== 'light' && currentTheme !== 'dark') currentTheme = 'dark';
 
 /* Single source of truth for the displayed app version. Bump on every change. */
-const APP_VERSION = 'v.1.9';
+const APP_VERSION = 'v.1.10';
 
 const I18N = {
   origin: { el: 'Αφετηρία:', en: 'Origin:' },
   badge: { el: 'Πραγματικές τιμές • Τιμές σε EUR • Auto-refresh', en: 'Real prices • Prices in EUR • Auto-refresh' },
   init: { el: 'Αρχικοποίηση...', en: 'Initializing...' },
+  ready: { el: 'Έτοιμο — επιλέξτε προορισμούς', en: 'Ready — pick destinations' },
   themeToLight: { el: 'Φωτεινό θέμα', en: 'Light theme' },
   themeToDark: { el: 'Σκοτεινό θέμα', en: 'Dark theme' },
   type: { el: 'Τύπος:', en: 'Trip type:' },
@@ -222,8 +223,10 @@ async function loadAppData() {
     initOriginSelect();
     onOriginChange();
     applyI18n();
+    setCacheDot('fresh', t('ready'));
   } catch (e) {
     console.error("Failed to load data:", e);
+    setCacheDot('empty', t('error'));
     const detail = e && e.message ? `: ${e.message}` : '';
     alert(`Σφάλμα φόρτωσης δεδομένων${detail}\n\nΑνοίξτε την εφαρμογή μέσω http://localhost:8787 (node proxy/dev-server.mjs), όχι με διπλό κλικ στο index.html.`);
   }
