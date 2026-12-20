@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+const timezonesSource = fs.readFileSync(path.join(__dirname, '..', 'airport-timezones.js'), 'utf8');
 
 function createAppContext() {
   const sandbox = {
@@ -29,6 +30,7 @@ function createAppContext() {
     }
   };
   const ctx = vm.createContext(sandbox);
+  vm.runInContext(timezonesSource, ctx, { filename: 'airport-timezones.js' });
   vm.runInContext(appSource, ctx, { filename: 'app.js' });
   return ctx;
 }
@@ -226,6 +228,25 @@ test('flight duration handles next-day arrivals, connections and formatting', ()
   assert.equal(row.via, 9 * 60);
   assert.equal(row.direct, 9 * 60);
   assert.equal(row.ret, 75);
+});
+
+test('flight duration converts airport local times across time zones', () => {
+  const res = JSON.parse(evalIn(`JSON.stringify((() => {
+    lastSearchOrigin = 'SKG';
+    return {
+      winterOut: rowDurationMinutes({ destCode: 'STN', outDate: '2027-01-01', outDep: '22:20', outArr: '23:50' }, 'out'),
+      winterRet: rowDurationMinutes({ destCode: 'STN', inDate: '2027-01-05', inDep: '06:25', inArr: '11:55' }, 'in'),
+      summerOut: rowDurationMinutes({ destCode: 'STN', outDate: '2027-07-01', outDep: '14:00', outArr: '15:35' }, 'out'),
+      viaOut: rowDurationMinutes({ destCode: 'STN', outDate: '2027-01-01', outDep: '22:20', outArr: '10:00', outRoute: { type: 'via1n', arrDate: '2027-01-02' } }, 'out'),
+      viaRet: rowDurationMinutes({ destCode: 'STN', inDate: '2027-01-05', inDep: '07:00', inArr: '11:55', retRoute: { type: 'via1n', depDate: '2027-01-04' } }, 'in')
+    };
+  })())`));
+  evalIn(`lastSearchOrigin = ''`);
+  assert.equal(res.winterOut, 210);
+  assert.equal(res.winterRet, 210);
+  assert.equal(res.summerOut, 215);
+  assert.equal(res.viaOut, 13 * 60 + 40);
+  assert.equal(res.viaRet, 26 * 60 + 55);
 });
 
 test('buildRouteMap converts catalog arrays and keeps unknown origins out', () => {

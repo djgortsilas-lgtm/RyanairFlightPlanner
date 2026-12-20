@@ -1,6 +1,6 @@
 {
   "name": "lowcost-flight-planner",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "private": true,
   "type": "module",
   "description": "LowCostFlightPlanner - cheap return and connecting flights across Ryanair, Wizz Air, easyJet, Transavia and Travelpayouts.",

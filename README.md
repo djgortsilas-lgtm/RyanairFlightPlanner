@@ -2,7 +2,7 @@
 
 Web εφαρμογή για εύρεση φθηνών πτήσεων με επιστροφή ή με ανταπόκριση από ελληνικούς προορισμούς, συνδυάζοντας Ryanair, Wizz Air, easyJet, Transavia και Travelpayouts. Τρέχει εξ ολοκλήρου στον browser (HTML/CSS/JS χωρίς build step) και χρησιμοποιεί έναν μικρό allow-listed proxy για τα API που χρειάζονται CORS, POST ή κλειδιά.
 
-Τρέχουσα έκδοση: `v.1.12`
+Τρέχουσα έκδοση: `v.1.13`
 
 ## Γρήγορη εκκίνηση
 
@@ -82,4 +82,4 @@ node --test
 
 ## Σύμβαση έκδοσης
 
-Κάθε αλλαγή ανεβάζει το τελευταίο τμήμα της έκδοσης (`v.1.12` → `v.1.13`) σε `APP_VERSION` (`app.js`) και στο fallback του `index.html`, και ενημερώνει τα `?v=` query strings στο `index.html`.
+Κάθε αλλαγή ανεβάζει το τελευταίο τμήμα της έκδοσης (`v.1.13` → `v.1.14`) σε `APP_VERSION` (`app.js`) και στο fallback του `index.html`, και ενημερώνει τα `?v=` query strings στο `index.html`.

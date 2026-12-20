@@ -10,7 +10,7 @@ let currentTheme = themeIsExplicit
   : ((typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark');
 
 /* Single source of truth for the displayed app version. Bump on every change. */
-const APP_VERSION = 'v.1.12';
+const APP_VERSION = 'v.1.13';
 
 const I18N = {
   origin: { el: 'Αφετηρία:', en: 'Origin:' },
@@ -1159,11 +1159,77 @@ function routeDayOffset(route) {
   return 0;
 }
 
+/* Airport clock times are local to each airport, so subtracting them directly
+   across time zones gives wrong durations (westbound looks shorter, eastbound
+   longer). Convert both ends to UTC using the IANA zone of each airport. */
+function airportTz(code) {
+  if (typeof AIRPORT_TIMEZONES === 'undefined') return '';
+  return AIRPORT_TIMEZONES[String(code || '').toUpperCase()] || '';
+}
+
+const tzFormatterCache = new Map();
+
+function tzOffsetMs(tz, utcMs) {
+  let fmt = tzFormatterCache.get(tz);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    tzFormatterCache.set(tz, fmt);
+  }
+  const parts = fmt.formatToParts(new Date(utcMs));
+  const get = (type) => Number(parts.find(p => p.type === type)?.value || 0);
+  const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+  return asUtc - utcMs;
+}
+
+/* Local wall-clock date/time at an airport to a UTC timestamp. The offset is
+   looked up twice so times around a DST switch resolve correctly. */
+function localTimeToUtcMs(dateStr, clock, tz) {
+  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+  const mins = parseClockMinutes(clock);
+  if (!dm || mins == null || !tz) return null;
+  try {
+    const guess = Date.UTC(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]), Math.floor(mins / 60), mins % 60);
+    const off1 = tzOffsetMs(tz, guess);
+    let utc = guess - off1;
+    const off2 = tzOffsetMs(tz, utc);
+    if (off2 !== off1) utc = guess - off2;
+    return utc;
+  } catch {
+    return null;
+  }
+}
+
+function elapsedMinutes(depDate, depClock, depCode, arrDate, arrClock, arrCode) {
+  const depUtc = localTimeToUtcMs(depDate, depClock, airportTz(depCode));
+  let arrUtc = localTimeToUtcMs(arrDate, arrClock, airportTz(arrCode));
+  if (depUtc == null || arrUtc == null) return null;
+  if (arrUtc <= depUtc) arrUtc += 24 * 60 * 60 * 1000;
+  const mins = Math.round((arrUtc - depUtc) / 60000);
+  return mins > 0 ? mins : null;
+}
+
 function rowDurationMinutes(r, dir) {
   const route = dir === 'out' ? r.outRoute : r.retRoute;
   const dep = dir === 'out' ? r.outDep : r.inDep;
   const arr = dir === 'out' ? r.outArr : r.inArr;
-  return flightDurationMinutes(dep, arr, routeDayOffset(route));
+  if (!dep || !arr) return null;
+  const origin = resultOrigin();
+  const isOut = dir === 'out';
+  const depCode = isOut ? origin : r.destCode;
+  const arrCode = isOut ? r.destCode : origin;
+  const depDate = isOut ? r.outDate : ((route && route.depDate) || r.inDate);
+  const arrDate = isOut ? ((route && route.arrDate) || r.outDate) : r.inDate;
+  const mins = elapsedMinutes(depDate, dep, depCode, arrDate, arr, arrCode);
+  return mins != null ? mins : flightDurationMinutes(dep, arr, routeDayOffset(route));
 }
 
 function fmtDuration(mins) {
