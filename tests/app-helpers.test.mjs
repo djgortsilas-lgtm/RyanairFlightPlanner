@@ -132,6 +132,102 @@ test('date helpers use local calendar dates', () => {
   assert.equal(evalIn(`formatDate(addDays(new Date(2026, 11, 31), 1))`), '2027-01-01');
 });
 
+test('sanitizeSearchState validates, clamps and de-duplicates restored searches', () => {
+  const out = JSON.parse(evalIn(`JSON.stringify(sanitizeSearchState({
+    origin: 'skg', dateFrom: '2026-13-40', dateTo: '2026-12-25',
+    minNights: 9, maxNights: 2, weekend: 1, tripType: 'oneway',
+    multiDest: 0, destinations: ['STN', 'STN', 'bad', 'BGY', 42]
+  }))`));
+  assert.equal(out.origin, '');
+  assert.equal(out.dateFrom, '');
+  assert.equal(out.dateTo, '2026-12-25');
+  assert.equal(out.minNights, 9);
+  assert.equal(out.maxNights, 9);
+  assert.equal(out.weekend, true);
+  assert.equal(out.tripType, 'oneway');
+  assert.equal(out.multiDest, false);
+  assert.deepEqual(out.destinations, ['STN', 'BGY']);
+
+  const clamped = JSON.parse(evalIn(`JSON.stringify(sanitizeSearchState({
+    origin: 'SKG', minNights: 999, maxNights: 999, tripType: 'weird'
+  }))`));
+  assert.equal(clamped.origin, 'SKG');
+  assert.equal(clamped.minNights, 365);
+  assert.equal(clamped.maxNights, 365);
+  assert.equal(clamped.tripType, 'roundtrip');
+
+  assert.equal(evalIn(`sanitizeSearchState(null)`), null);
+  assert.equal(evalIn(`sanitizeSearchState('nope')`), null);
+});
+
+test('enforceDateOrder clamps past dates and allows same-day one-way trips', () => {
+  const mk = (value = '') => ({ value, min: '', max: '', removeAttribute(name) { this[name] = ''; } });
+  const df = mk('2020-01-01');
+  const dt = mk('2020-01-02');
+  let tripType = 'roundtrip';
+  const sandbox = {
+    console,
+    Intl,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    window: {},
+    document: {
+      documentElement: { lang: '' },
+      title: '',
+      body: { style: {} },
+      activeElement: null,
+      getElementById: id => (id === 'dateFrom' ? df : id === 'dateTo' ? dt : null),
+      querySelector: () => ({ value: tripType }),
+      querySelectorAll: () => [],
+      addEventListener: () => {}
+    }
+  };
+  const c = vm.createContext(sandbox);
+  vm.runInContext(appSource, c, { filename: 'app.js' });
+  const run = code => vm.runInContext(code, c);
+  const today = run(`formatDate(new Date())`);
+  const tomorrow = run(`formatDate(addDays(new Date(), 1))`);
+
+  run(`enforceDateOrder()`);
+  assert.equal(df.value, today);
+  assert.equal(dt.value, tomorrow);
+  assert.equal(dt.min, tomorrow);
+  assert.equal(df.max, today);
+
+  tripType = 'oneway';
+  df.value = today;
+  dt.value = today;
+  run(`enforceDateOrder()`);
+  assert.equal(df.value, today);
+  assert.equal(dt.value, today);
+  assert.equal(dt.min, today);
+  assert.equal(df.max, today);
+});
+
+test('flight duration handles next-day arrivals, connections and formatting', () => {
+  assert.equal(evalIn(`flightDurationMinutes('10:00', '12:30')`), 150);
+  assert.equal(evalIn(`flightDurationMinutes('23:30', '01:00')`), 90);
+  assert.equal(evalIn(`flightDurationMinutes('10:00', null)`), null);
+  assert.equal(evalIn(`flightDurationMinutes('10:00', '12:00', 1)`), 1560);
+  assert.equal(evalIn(`routeDayOffset({ type: 'via1n' })`), 1);
+  assert.equal(evalIn(`routeDayOffset({ type: 'via2n' })`), 2);
+  assert.equal(evalIn(`routeDayOffset({ type: 'direct' })`), 0);
+  assert.equal(evalIn(`fmtDuration(150)`), '2h 30m');
+  assert.equal(evalIn(`fmtDuration(120)`), '2h');
+  assert.equal(evalIn(`fmtDuration(45)`), '45m');
+  assert.equal(evalIn(`fmtDuration(null)`), '');
+  const row = JSON.parse(evalIn(`JSON.stringify({
+    via: rowDurationMinutes({ outDep: '22:00', outArr: '07:00', outRoute: { type: 'via1n' } }, 'out'),
+    direct: rowDurationMinutes({ outDep: '22:00', outArr: '07:00' }, 'out'),
+    ret: rowDurationMinutes({ inDep: '10:00', inArr: '11:15' }, 'in')
+  })`));
+  assert.equal(row.via, 9 * 60);
+  assert.equal(row.direct, 9 * 60);
+  assert.equal(row.ret, 75);
+});
+
 test('buildRouteMap converts catalog arrays and keeps unknown origins out', () => {
   evalIn(`
     data = { destinations: { SKG: [{ code: 'STN' }, { code: 'BGY' }], XXX: '*' } };

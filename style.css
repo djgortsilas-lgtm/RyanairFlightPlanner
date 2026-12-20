@@ -102,6 +102,19 @@ body {
 
 ::selection { background: rgba(34, 211, 238, 0.32); color: #ecfeff; }
 
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  padding: 10px 16px; border-radius: 8px;
+  background: var(--surface-3); color: var(--text);
+  border: 1px solid var(--hud-cyan); font-weight: 700;
+  transition: top .15s ease;
+}
+.skip-link:focus { top: 12px; }
+
 /* Scrollbars */
 * { scrollbar-width: thin; scrollbar-color: #1e4a63 transparent; }
 ::-webkit-scrollbar { width: 9px; height: 9px; }
@@ -549,6 +562,29 @@ header .badge::before {
   font-size: 0.72rem; color: var(--text-3);
   margin-top: 2px;
 }
+.app-error {
+  display: flex; align-items: flex-start; gap: 10px;
+  max-width: 980px; margin: 0 auto 14px;
+  padding: 12px 16px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.18), rgba(225, 29, 72, 0.14));
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  color: #fecdd3; font-weight: 700; font-size: 0.86rem; line-height: 1.55;
+}
+.app-error-close {
+  margin-left: auto; flex-shrink: 0;
+  background: transparent; border: 0; color: inherit;
+  font-size: 1rem; line-height: 1; cursor: pointer;
+  padding: 2px 4px; border-radius: 6px;
+}
+.app-error-close:hover { background: rgba(255, 255, 255, 0.12); }
+.form-error {
+  margin-top: 14px; padding: 11px 14px; border-radius: 10px;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.38);
+  color: #fecdd3; font-weight: 700; font-size: 0.86rem; line-height: 1.5;
+}
+html[data-theme="light"] .app-error,
+html[data-theme="light"] .form-error { color: #9f1239; }
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.82); } }
 
 /* ---------- 7. Buttons ---------- */
@@ -815,6 +851,9 @@ input[type="checkbox"], input[type="radio"] {
 .results-header .info { color: var(--text-2); font-size: 0.82rem; font-weight: 600; }
 .results-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .results-controls select { width: auto; padding: 8px 34px 8px 12px; font-size: 0.78rem; }
+.search-progress { margin-bottom: 16px; }
+.search-progress .loading { border-radius: 14px; border: 1px solid var(--border); background: rgba(4, 15, 26, 0.55); }
+html[data-theme="light"] .search-progress .loading { background: #ffffff; }
 .results-controls .is-hidden { display: none; }
 
 .table-wrap {
@@ -871,26 +910,44 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .leg-sum strong { color: var(--hud-amber); }
 .itin-sep { height: 1px; background: var(--border-2); margin: 6px 0; }
 
-/* round-trip price calendar: green = cheapest, red = most expensive */
+/* round-trip price calendar: green ▼ = cheapest, red ▲ = most expensive */
 .cal-section { margin-bottom: 22px; }
 .cal-section h3 { font-size: 0.95rem; margin-bottom: 8px; color: var(--text); }
-.cal-legend { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-2); margin-bottom: 8px; }
-.cal-legend-chip { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border-2); }
-.cal-legend-cheap { background: rgba(16, 185, 129, 0.55); }
-.cal-legend-expensive { background: rgba(244, 63, 94, 0.55); margin-left: 10px; }
-.cal-scroll { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+.cal-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 0.72rem; color: var(--text-2); margin-bottom: 8px; }
+.cal-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.cal-legend-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border-2);
+  font-size: 0.6rem; font-weight: 800; line-height: 1;
+}
+.cal-legend-cheap { background: rgba(16, 185, 129, 0.55); color: #d1fae5; }
+.cal-legend-expensive { background: rgba(244, 63, 94, 0.55); color: #ffe4e6; }
+.cal-legend-hint { color: var(--text-3); font-size: 0.68rem; margin-left: auto; }
+.cal-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; border: 1px solid var(--border); }
 .cal-table { border-collapse: collapse; font-size: 0.78rem; width: 100%; }
 .cal-table th { background: rgba(10, 30, 48, 0.92); color: var(--text-2); font-family: var(--font-hud); font-size: 0.64rem; font-weight: 700; padding: 7px 8px; border: 1px solid var(--border); text-align: center; white-space: nowrap; }
-.cal-table td { padding: 5px 8px; border: 1px solid var(--border); text-align: center; }
-.cal-table .cal-dest { font-weight: 700; color: var(--hud-cyan); text-align: left; white-space: nowrap; position: sticky; left: 0; background: var(--surface); z-index: 2; }
+.cal-table td { padding: 3px 4px; border: 1px solid var(--border); text-align: center; vertical-align: top; }
+.cal-table .cal-dest { font-weight: 700; color: var(--hud-cyan); text-align: left; white-space: nowrap; position: sticky; left: 0; background: var(--surface); z-index: 2; padding: 5px 8px; }
 .cal-table .cal-date { font-size: 0.68rem; line-height: 1.35; }
 .cal-table .cal-date .day-name { display: block; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.5px; }
 .cal-table .cal-date-wknd { color: #fda4af; }
 .cal-cell { font-weight: 700; font-size: 0.82rem; }
+.cal-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  width: 100%; min-width: 54px; padding: 4px 3px; border: 0; border-radius: 6px;
+  background: transparent; color: inherit; font: inherit; font-weight: 700;
+  line-height: 1.2; cursor: pointer;
+}
+.cal-btn:hover { background: rgba(34, 211, 238, 0.12); }
+.cal-btn:focus-visible { outline: 2px solid var(--hud-cyan); outline-offset: -2px; }
+.cal-mark { font-size: 0.6rem; line-height: 1; }
+.cal-mark-min { color: #6ee7b7; }
+.cal-mark-max { color: #fda4af; }
 .cal-nights { display: block; font-size: 0.68rem; color: var(--text-2); font-weight: 600; line-height: 1; }
 .cal-empty { color: var(--text-3); font-weight: 400; background: transparent; }
 .cal-min { background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(5, 150, 105, 0.22)) !important; }
 .cal-max { background: linear-gradient(135deg, rgba(244, 63, 94, 0.36), rgba(190, 18, 60, 0.22)) !important; }
+.cal-selected { box-shadow: inset 0 0 0 2px var(--hud-cyan); }
 .via-badge {
   display: inline-block; padding: 1px 7px; margin: 0 1px;
   border-radius: 5px; font-family: var(--font-hud); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.4px;
@@ -1485,8 +1542,11 @@ html[data-theme="light"] .itin { background: #f4fafd; border-color: var(--border
 html[data-theme="light"] .leg-wait { color: #0b5f73; }
 html[data-theme="light"] .leg-sum strong { color: #b45309; }
 
-html[data-theme="light"] .cal-legend-cheap { background: rgba(22, 163, 74, 0.45); }
-html[data-theme="light"] .cal-legend-expensive { background: rgba(225, 29, 72, 0.38); }
+html[data-theme="light"] .cal-legend-cheap { background: rgba(22, 163, 74, 0.45); color: #ffffff; }
+html[data-theme="light"] .cal-legend-expensive { background: rgba(225, 29, 72, 0.38); color: #ffffff; }
+html[data-theme="light"] .cal-mark-min { color: #047857; }
+html[data-theme="light"] .cal-mark-max { color: #be123c; }
+html[data-theme="light"] .cal-selected { box-shadow: inset 0 0 0 2px #0891b2; }
 html[data-theme="light"] .cal-scroll { border-color: var(--border); }
 html[data-theme="light"] .cal-table th {
   background: #eff8fd; color: #426078; border-color: var(--border);
@@ -1689,7 +1749,33 @@ body.is-searching .cockpit-glare { animation-duration: 4.2s; }
   .results-header { flex-direction: column; align-items: stretch; }
   .results-controls { justify-content: stretch; }
   .results-controls select { flex: 1; }
-  .table-wrap { max-height: 66vh; }
+  .table-wrap { max-height: none; overflow: visible; border: 0; background: transparent; box-shadow: none; border-radius: 0; }
+  /* Results table becomes one card per itinerary on phones. */
+  .results-table, .results-table tbody, .results-table tr, .results-table td { display: block; width: 100%; }
+  .results-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .results-table tbody tr {
+    margin-bottom: 12px; border: 1px solid var(--border-2); border-radius: 12px;
+    overflow: hidden; background: rgba(4, 15, 26, 0.62); box-shadow: var(--sh-sm);
+  }
+  html[data-theme="light"] .results-table tbody tr { background: #ffffff; border-color: var(--border); }
+  .results-table td {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--border);
+  }
+  .results-table td::before {
+    content: attr(data-label); flex: 0 0 auto; text-align: left;
+    color: var(--text-2); font-family: var(--font-hud); font-size: 0.64rem;
+    font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  .results-table td:last-child { border-bottom: none; }
+  .results-table td.route-cell { display: block; text-align: left; }
+  .results-table td.route-cell::before { display: block; margin-bottom: 5px; }
+  .results-table td.route-cell .itin { min-width: 0; }
+  .results-table td.price { background: transparent; border-radius: 0; }
+  .results-table td .dest-cell { justify-content: flex-end; }
+  .results-table tbody tr:hover td { background-image: none; }
+  .results-table tbody tr:nth-child(even) td { background-color: transparent; }
+  .cal-legend-hint { margin-left: 0; width: 100%; }
   .help-modal-box { padding: 24px 20px; }
 }
 

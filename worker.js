@@ -123,6 +123,7 @@ async function fetchWithRetry(url, retries = 2) {
    Travelpayouts) or injected session cookies (easyJet) require the proxy;
    the app passes its base URL in the search payload. */
 let proxyBase = '';
+let proxyToken = '';
 
 function proxyUrl(url, provider) {
     const sep = proxyBase.includes('?') ? '&' : '?';
@@ -138,7 +139,11 @@ async function proxyFetch(url, { method = 'GET', body = null, provider = null, r
         try {
             const resp = await fetch(proxyUrl(url, provider), {
                 method,
-                headers: { 'Accept': 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+                headers: {
+                    'Accept': 'application/json',
+                    ...(body ? { 'Content-Type': 'application/json' } : {}),
+                    ...(proxyToken ? { 'x-rfp-token': proxyToken } : {})
+                },
                 body,
                 signal: ctrl.signal
             });
@@ -211,12 +216,29 @@ async function toEur(amount, currency) {
 
 const fareCache = {};
 const FARE_TTL_MS = 10 * 60 * 1000;
+const FARE_CACHE_MAX_ENTRIES = 200;
 function cacheGet(key) {
     const c = fareCache[key];
-    return c && (Date.now() - c.ts) < FARE_TTL_MS ? c.data : null;
+    if (!c) return null;
+    if ((Date.now() - c.ts) >= FARE_TTL_MS) {
+        delete fareCache[key];
+        return null;
+    }
+    return c.data;
 }
 function cacheSet(key, data) {
-    fareCache[key] = { ts: Date.now(), data };
+    const now = Date.now();
+    for (const k of Object.keys(fareCache)) {
+        if ((now - fareCache[k].ts) >= FARE_TTL_MS) delete fareCache[k];
+    }
+    delete fareCache[key];
+    const keys = Object.keys(fareCache);
+    if (keys.length >= FARE_CACHE_MAX_ENTRIES) {
+        keys.sort((a, b) => fareCache[a].ts - fareCache[b].ts);
+        const remove = keys.length - FARE_CACHE_MAX_ENTRIES + 1;
+        for (let i = 0; i < remove; i++) delete fareCache[keys[i]];
+    }
+    fareCache[key] = { ts: now, data };
     return data;
 }
 
@@ -244,7 +266,10 @@ async function wizzVersion() {
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), 15000);
             try {
-                const resp = await fetch(proxyUrl(url), { headers: { 'Accept': 'text/html' }, signal: ctrl.signal });
+                const resp = await fetch(proxyUrl(url), {
+                    headers: { 'Accept': 'text/html', ...(proxyToken ? { 'x-rfp-token': proxyToken } : {}) },
+                    signal: ctrl.signal
+                });
                 if (resp.ok) {
                     const html = await resp.text();
                     const m = html.match(/be\.wizzair\.com\/(\d+\.\d+\.\d+)/);
@@ -426,7 +451,7 @@ const PROVIDERS = {
                    asking easyJet for the rest of the session. Everything else
                    (proxy/network/5xx) is transient and can be retried. */
                 if (/HTTP (403|429)/.test(msg) || /JSON|Unexpected token/i.test(msg)) {
-                    disabledProviders.add('easyjet');
+                    disableProvider('easyjet');
                     return cacheSet(cKey, []);
                 }
                 throw e;
@@ -527,13 +552,34 @@ const PROVIDERS = {
 
 /* The app has no airline selector: every search asks all providers and keeps
    the cheapest fare per day. A provider that reports a missing key (or needs a
-   proxy that is not set) is disabled for the rest of the session instead of
-   failing the whole search. */
+   proxy that is not set) is disabled for a cooldown instead of failing the
+   whole search, so a transient outage heals without reloading the app. */
 const ALL_PROVIDERS = ['ryanair', 'wizz', 'easyjet', 'transavia', 'travelpayouts'];
-const disabledProviders = new Set();
+const PROVIDER_RETRY_MS = 10 * 60 * 1000;
+const disabledProviders = new Map(); /* provider -> timestamp of next retry */
+
+function isProviderDisabled(p) {
+    const until = disabledProviders.get(p);
+    if (!until) return false;
+    if (Date.now() >= until) {
+        disabledProviders.delete(p);
+        return false;
+    }
+    return true;
+}
+
+function disableProvider(p) {
+    disabledProviders.set(p, Date.now() + PROVIDER_RETRY_MS);
+}
+
+function providerStatus() {
+    const out = {};
+    for (const p of ALL_PROVIDERS) out[p] = !isProviderDisabled(p);
+    return out;
+}
 
 async function fetchFares(origin, dest, monthDate, currency = 'EUR') {
-    const active = ALL_PROVIDERS.filter(p => !disabledProviders.has(p));
+    const active = ALL_PROVIDERS.filter(p => !isProviderDisabled(p));
     const merged = new Map();
 
     await Promise.all(active.map(async (p) => {
@@ -547,7 +593,7 @@ async function fetchFares(origin, dest, monthDate, currency = 'EUR') {
         } catch (e) {
             /* Unusable provider: no key, no proxy, or rejected credentials.
                Disable it for the session rather than retrying every route. */
-            if (/missing_key|no_proxy|HTTP 40[13]/.test(String(e && e.message || e))) disabledProviders.add(p);
+            if (/missing_key|no_proxy|HTTP 40[13]/.test(String(e && e.message || e))) disableProvider(p);
         }
     }));
 
@@ -570,10 +616,12 @@ self.onmessage = async function(e) {
             isMc,
             routeMap,
             masterAirports,
-            proxyBase: pb
+            proxyBase: pb,
+            proxyToken: pt
         } = payload;
 
         if (typeof pb === 'string') proxyBase = pb;
+        if (typeof pt === 'string') proxyToken = pt;
 
         try {
             const dFrom = new Date(dateFrom + 'T00:00:00');
@@ -582,10 +630,10 @@ self.onmessage = async function(e) {
             
             if (isMc) {
                 const { results, faresData } = await performMultiDestSearch(origin, destList, dFrom, dTo, minN, maxN, wk, isOneWay, masterAirports, routeMap);
-                self.postMessage({ type: 'RESULTS', payload: results, faresData });
+                self.postMessage({ type: 'RESULTS', payload: results, faresData, providers: providerStatus() });
             } else {
                 const { results, faresData } = await performStandardSearch(origin, destList, dFrom, dTo, minN, maxN, wk, isOneWay);
-                self.postMessage({ type: 'RESULTS', payload: results, faresData });
+                self.postMessage({ type: 'RESULTS', payload: results, faresData, providers: providerStatus() });
             }
         } catch (err) {
             self.postMessage({ type: 'ERROR', payload: err.message });

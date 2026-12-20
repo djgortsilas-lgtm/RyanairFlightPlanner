@@ -24,6 +24,7 @@ vm.createContext(sandbox);
 vm.runInContext(source, sandbox, { filename: 'worker.js' });
 
 const w = sandbox;
+const wEval = code => vm.runInContext(code, sandbox);
 
 test('getWaitHours wraps within a single day', () => {
   assert.equal(w.getWaitHours('08:00', '09:00'), 1);
@@ -102,6 +103,59 @@ test('buildRouteSets handles star and array entries', () => {
   const sets = w.buildRouteSets({ SKG: ['STN', 'BGY'], ATH: null });
   assert.equal(sets.SKG.has('STN'), true);
   assert.equal(sets.ATH, undefined);
+});
+
+test('fare cache evicts expired and oldest entries at its size cap', () => {
+  const origNow = wEval('Date.now');
+  sandbox.__origNow = origNow;
+  sandbox.__now = 5000000;
+  wEval('Date.now = () => __now');
+  try {
+    wEval('for (const k of Object.keys(fareCache)) delete fareCache[k]');
+    const cap = wEval('FARE_CACHE_MAX_ENTRIES');
+    for (let i = 0; i < cap; i++) {
+      sandbox.__now += 1;
+      wEval(`cacheSet('k' + ${i}, { n: ${i} })`);
+    }
+    assert.equal(wEval('Object.keys(fareCache).length'), cap);
+    sandbox.__now += 1;
+    wEval(`cacheSet('newest', { n: 1 })`);
+    assert.equal(wEval('Object.keys(fareCache).length'), cap);
+    assert.equal(wEval(`cacheGet('k0')`), null);
+    assert.deepEqual(JSON.parse(wEval(`JSON.stringify(cacheGet('newest'))`)), { n: 1 });
+
+    sandbox.__now += wEval('FARE_TTL_MS') + 1;
+    assert.equal(wEval(`cacheGet('newest')`), null);
+    assert.equal(wEval('Object.keys(fareCache).length'), cap - 1);
+    assert.equal(wEval(`cacheGet('k1')`), null);
+    assert.equal(wEval('Object.keys(fareCache).length'), cap - 2);
+  } finally {
+    sandbox.__origNow = origNow;
+    wEval('Date.now = __origNow');
+    delete sandbox.__origNow;
+    delete sandbox.__now;
+  }
+});
+
+test('providerStatus follows disableProvider and heals after the cooldown', () => {
+  const origNow = wEval('Date.now');
+  sandbox.__now = 1000000;
+  wEval('Date.now = () => __now');
+  try {
+    assert.equal(w.providerStatus().wizz, true);
+    w.disableProvider('wizz');
+    assert.equal(w.isProviderDisabled('wizz'), true);
+    assert.equal(w.providerStatus().wizz, false);
+    assert.equal(w.providerStatus().ryanair, true);
+    sandbox.__now += wEval('PROVIDER_RETRY_MS') + 1;
+    assert.equal(w.isProviderDisabled('wizz'), false);
+    assert.equal(w.providerStatus().wizz, true);
+  } finally {
+    sandbox.__origNow = origNow;
+    wEval('Date.now = __origNow');
+    delete sandbox.__origNow;
+    delete sandbox.__now;
+  }
 });
 
 test('fetchWithRetry retries directly and never falls back to public CORS proxies', async () => {

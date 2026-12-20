@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.apk
+start server.txt
+.DS_Store
+Thumbs.db

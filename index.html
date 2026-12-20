@@ -5,13 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
   <script>
-    try { document.documentElement.dataset.theme = localStorage.getItem('rfpTheme') || 'dark'; }
-    catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    try {
+      var savedTheme = localStorage.getItem('rfpTheme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+      } else {
+        document.documentElement.dataset.theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+      }
+    } catch (e) { document.documentElement.dataset.theme = 'dark'; }
   </script>
   <meta name="description" content="LowCostFlightPlanner — αναζήτηση φθηνών πτήσεων low-cost (Ryanair, Wizz Air, easyJet, Transavia), round-trip, one-way και multi-destination.">
-  <title>LowCostFlightPlanner v.1.10 - Με ανταπόκριση</title>
+  <title>LowCostFlightPlanner v.1.12 - Με ανταπόκριση</title>
   <meta name="theme-color" content="#040a12">
-  <link rel="stylesheet" href="style.css?v=2026-12-19a">
+  <link rel="stylesheet" href="style.css?v=2026-12-20b">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%2322d3ee'/><stop offset='.5' stop-color='%232dd4bf'/><stop offset='1' stop-color='%23fbbf24'/></linearGradient></defs><rect width='64' height='64' rx='15' fill='url(%23g)'/><path d='M51 13 L13 30 L29 36 L35 51 Z' fill='%23041019'/><path d='M51 13 L35 51 L29 36 Z' fill='%23041019' opacity='.72'/></svg>">
 </head>
 <body>
@@ -52,6 +58,7 @@
   </div>
 <svg class="svg-defs" aria-hidden="true" focusable="false"><defs><linearGradient id="planeGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs></svg>
 
+  <a class="skip-link" href="#mainContent" data-i18n="skipToContent">Μετάβαση στο περιεχόμενο</a>
   <div class="container">
     <header>
       <div class="header-topbar">
@@ -182,7 +189,7 @@
           </svg>
         </div>
 
-        <h1>LowCostFlightPlanner <span class="app-version" id="appVersion">v.1.10</span></h1>
+        <h1>LowCostFlightPlanner <span class="app-version" id="appVersion">v.1.12</span></h1>
 
         <div class="city-selector">
           <label class="field-label" for="originSelect" data-i18n="origin">Αφετηρία:</label>
@@ -216,13 +223,19 @@
       </div>
     </header>
 
+    <main id="mainContent" tabindex="-1">
     <div id="statusInfo" class="cache-info is-centered" role="status" aria-live="polite">
       <span class="dot is-loading" id="statusDot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
       <span id="statusText">Αρχικοποίηση...</span>
     </div>
     <div id="providerNotice" class="provider-hint is-hidden"></div>
+    <div id="appError" class="app-error is-hidden" role="alert">
+      <span id="appErrorText"></span>
+      <button type="button" class="app-error-close" onclick="hideAppError()" aria-label="Κλείσιμο">✕</button>
+    </div>
 
-    <section class="panel filters" id="filtersSection">
+    <section class="panel filters" id="filtersSection" aria-labelledby="filtersTitle" tabindex="-1">
+      <h2 id="filtersTitle" class="sr-only" data-i18n="filtersTitle">Φίλτρα αναζήτησης</h2>
       <div class="filter-toolbar">
         <button class="btn btn-secondary btn-mini" id="clearFiltersBtn" onclick="clearAllFilters()" data-i18n="clearFilters">Καθαρισμός Φίλτρων</button>
         <button class="btn btn-secondary btn-mini" id="filterToggleBtn" onclick="toggleFilters()" aria-expanded="true" data-i18n="hideFilters">Απόκρυψη φίλτρων ▲</button>
@@ -284,21 +297,23 @@
           </div>
         </div>
         <div class="dest-tools">
-          <input type="search" id="destSearch" class="dest-search" oninput="renderDestinations()" placeholder="Αναζήτηση προορισμού..." aria-label="Αναζήτηση προορισμού..." data-i18n-placeholder="searchDest" data-i18n-aria-label="searchDest">
+          <input type="search" id="destSearch" class="dest-search" oninput="renderDestinations(); clearFormError()" placeholder="Αναζήτηση προορισμού..." aria-label="Αναζήτηση προορισμού..." data-i18n-placeholder="searchDest" data-i18n-aria-label="searchDest">
         </div>
         <div class="destinations-grid" id="destGrid">
           <div class="loading"><div class="plane-loader" aria-hidden="true"><span class="plane-ping"></span><span class="plane-ping plane-ping-late"></span><svg class="plane-icon" viewBox="0 0 24 24"><path fill="url(#planeGrad)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div></div>
         </div>
       </div>
 
+      <div id="formError" class="form-error is-hidden" role="alert"></div>
+
       <div class="search-row">
         <button class="btn btn-primary" id="searchBtn" onclick="search()" data-i18n="search">Αναζήτηση</button>
       </div>
     </section>
 
-    <section class="panel results" id="resultsSection">
+    <section class="panel results" id="resultsSection" aria-labelledby="resultsTitle">
       <div class="results-header">
-        <h2 data-i18n="results">Αποτελέσματα</h2>
+        <h2 id="resultsTitle" data-i18n="results">Αποτελέσματα</h2>
         <div class="results-controls">
           <select id="sortBy" onchange="reSortResults()" aria-label="sort" data-i18n-aria-label="sortByLabel">
             <option value="price" data-i18n="cheapest">Φθηνότερα</option>
@@ -325,6 +340,7 @@
           <span class="info" id="resultsInfo" role="status" aria-live="polite"></span>
         </div>
       </div>
+      <div id="searchProgress" class="search-progress is-hidden"></div>
       <div id="resultsContent">
         <div class="empty-msg">
           <div class="big-icon">&#9992;</div>
@@ -332,6 +348,7 @@
         </div>
       </div>
     </section>
+    </main>
   </div>
 
   <div class="help-modal-overlay" id="helpModal" onclick="if(event.target===this)closeHelpModal()">
@@ -342,6 +359,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=2026-12-19a"></script>
+  <script src="app.js?v=2026-12-20b"></script>
 </body>
 </html>

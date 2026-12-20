@@ -2,12 +2,15 @@
 let currentLang = 'el';
 try { currentLang = localStorage.getItem('rfpLang') || 'el'; } catch (e) {}
 
-let currentTheme = 'dark';
-try { currentTheme = localStorage.getItem('rfpTheme') || 'dark'; } catch (e) {}
-if (currentTheme !== 'light' && currentTheme !== 'dark') currentTheme = 'dark';
+let themeSaved = null;
+try { themeSaved = localStorage.getItem('rfpTheme'); } catch (e) {}
+let themeIsExplicit = themeSaved === 'light' || themeSaved === 'dark';
+let currentTheme = themeIsExplicit
+  ? themeSaved
+  : ((typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark');
 
 /* Single source of truth for the displayed app version. Bump on every change. */
-const APP_VERSION = 'v.1.10';
+const APP_VERSION = 'v.1.12';
 
 const I18N = {
   origin: { el: 'Αφετηρία:', en: 'Origin:' },
@@ -31,8 +34,8 @@ const I18N = {
   helpBtn: { el: 'Βοήθεια / Οδηγίες', en: 'Help / Guide' },
   helpTitle: { el: 'Βοήθεια / Οδηγίες', en: 'Help / Guide' },
   helpBody: {
-    el: '<p>Η εφαρμογή ψάχνει σε όλες τις αεροπορικές εταιρείες για πτήσεις που ανταποκρίνονται στα φίλτρα που ορίζει ο χρήστης, με ΑΦΕΤΗΡΙΑ το αεροδρόμιο που επιθυμεί. Για παράδειγμα: Από ημερομηνία 1/10/2026 έως 15/11/2026 και για διανυκτερεύσεις 3 έως 7 η εφαρμογή αναζητά ταξίδια μέσα στο εύρος των ημερομηνιών για 3 ή 4 ή 5 ή 6 ή 7 διανυκτερεύσεις, στον ή στους προορισμούς που έχουν επιλεχθεί. Μπορεί να οριστεί επιπλέον φίλτρο ώστε τα ταξίδια να περιλαμβάνουν Σαββατοκύριακο (βλ. αντίστοιχο checkbox).</p><p><strong>Με ανταπόκριση:</strong> Έχοντας τσεκαρισμένη αυτή την λειτουργία, μπορούμε να επιλέξουμε κάποιον προορισμό που δεν ταξιδεύει με απευθείας πτήσεις από την ΑΦΕΤΗΡΙΑ, οπότε και βρίσκει πτήσεις μέσω ανταπόκρισης. </p><p>Στα αποτελέσματα αναζήτησης εμφανίζεται αρχικά ένας πίνακας/ημερολόγιο τιμών πτήσεων (με πράσινο φόντο οι φθηνότερες πτήσεις και με κόκκινο οι ακριβότερες) και μετά αναλυτικά όλες οι διαθέσιμες πτήσεις. Υπάρχουν διαθέσιμα φίλτρα ταξινόμησης, διανυκτερεύσεων και ωρών αναμονής στο αεροδρόμιο (στην περίπτωση ανταποκρίσεων).</p><p class="note"><u>Σημείωση:</u> Δεν υπάρχει δυνατότητα πραγματοποίησης κράτησης μέσω της εφαρμογής!</p>',
-    en: '<p>The app searches every airline to find flights matching the user-defined filters, with ORIGIN set to the desired airport. For example: From date 1/10/2026 to 15/11/2026 and for 3 to 7 nights, the app searches for trips within the date range with 3 or 4 or 5 or 6 or 7 nights, for the selected destination(s). An extra filter can be set so that trips include a weekend (see the corresponding checkbox).</p><p><strong>With connection:</strong> With this option checked, you can select a destination not served directly by any airline from the ORIGIN, and the app finds flights via a connection.</p><p>In the search results, a flight price table/calendar is shown first (cheapest flights with green background and most expensive with red), followed by a detailed list of all available flights. Sorting, nights and airport waiting-time filters are available (in the case of connections).</p><p class="note"><u>Note:</u> Booking cannot be made through the app!</p>'
+    el: '<p>Η εφαρμογή ψάχνει σε όλες τις αεροπορικές εταιρείες για πτήσεις που ανταποκρίνονται στα φίλτρα που ορίζει ο χρήστης, με ΑΦΕΤΗΡΙΑ το αεροδρόμιο που επιθυμεί. Για παράδειγμα: Από ημερομηνία 1/10/2026 έως 15/11/2026 και για διανυκτερεύσεις 3 έως 7 η εφαρμογή αναζητά ταξίδια μέσα στο εύρος των ημερομηνιών για 3 ή 4 ή 5 ή 6 ή 7 διανυκτερεύσεις, στον ή στους προορισμούς που έχουν επιλεχθεί. Μπορεί να οριστεί επιπλέον φίλτρο ώστε τα ταξίδια να περιλαμβάνουν Σαββατοκύριακο (βλ. αντίστοιχο checkbox).</p><p><strong>Με ανταπόκριση:</strong> Έχοντας τσεκαρισμένη αυτή την λειτουργία, μπορούμε να επιλέξουμε κάποιον προορισμό που δεν ταξιδεύει με απευθείας πτήσεις από την ΑΦΕΤΗΡΙΑ, οπότε και βρίσκει πτήσεις μέσω ανταπόκρισης. </p><p>Στα αποτελέσματα αναζήτησης εμφανίζεται αρχικά ένας πίνακας/ημερολόγιο τιμών πτήσεων (με πράσινο φόντο οι φθηνότερες πτήσεις και με κόκκινο οι ακριβότερες) και μετά αναλυτικά όλες οι διαθέσιμες πτήσεις. Υπάρχουν διαθέσιμα φίλτρα ταξινόμησης, διανυκτερεύσεων και ωρών αναμονής στο αεροδρόμιο (στην περίπτωση ανταποκρίσεων).</p><p><strong>Συντομεύσεις πληκτρολογίου:</strong> <strong>/</strong> αναζήτηση προορισμού, <strong>Ctrl+Enter</strong> αναζήτηση, <strong>?</strong> βοήθεια, <strong>Esc</strong> κλείσιμο.</p><p class="note"><u>Σημείωση:</u> Δεν υπάρχει δυνατότητα πραγματοποίησης κράτησης μέσω της εφαρμογής!</p>',
+    en: '<p>The app searches every airline to find flights matching the user-defined filters, with ORIGIN set to the desired airport. For example: From date 1/10/2026 to 15/11/2026 and for 3 to 7 nights, the app searches for trips within the date range with 3 or 4 or 5 or 6 or 7 nights, for the selected destination(s). An extra filter can be set so that trips include a weekend (see the corresponding checkbox).</p><p><strong>With connection:</strong> With this option checked, you can select a destination not served directly by any airline from the ORIGIN, and the app finds flights via a connection.</p><p>In the search results, a flight price table/calendar is shown first (cheapest flights with green background and most expensive with red), followed by a detailed list of all available flights. Sorting, nights and airport waiting-time filters are available (in the case of connections).</p><p><strong>Keyboard shortcuts:</strong> <strong>/</strong> focus destination search, <strong>Ctrl+Enter</strong> search, <strong>?</strong> help, <strong>Esc</strong> close.</p><p class="note"><u>Note:</u> Booking cannot be made through the app!</p>'
   },
   search: { el: 'Αναζήτηση', en: 'Search' },
   searching: { el: 'Αναζήτηση...', en: 'Searching...' },
@@ -43,6 +46,10 @@ const I18N = {
   pickDates: { el: 'Επιλέξτε ημερομηνίες.', en: 'Select dates.' },
   pickDestPlural: { el: 'Επιλέξτε τουλάχιστον έναν προορισμό.', en: 'Select at least one destination.' },
   dateOrder: { el: 'Η "Από" πρέπει να είναι πριν την "Έως".', en: '"From" must be before "To".' },
+  datePast: { el: 'Οι ημερομηνίες δεν μπορούν να είναι στο παρελθόν.', en: 'Dates cannot be in the past.' },
+  providersDisabled: { el: 'Μη διαθέσιμες: {list}', en: 'Unavailable: {list}' },
+  loadError: { el: 'Σφάλμα φόρτωσης δεδομένων', en: 'Failed to load data' },
+  loadErrorHint: { el: 'Ανοίξτε την εφαρμογή μέσω http://localhost:8787 (node proxy/dev-server.mjs), όχι με διπλό κλικ στο index.html.', en: 'Open the app via http://localhost:8787 (node proxy/dev-server.mjs), not by double-clicking index.html.' },
   selectedCount: { el: '{n} / {m} επιλεγμένοι', en: '{n} / {m} selected' },
   pickOne: { el: 'Επιλέξτε έναν προορισμό', en: 'Select a destination' },
   selectedOne: { el: 'Επιλέχθηκε {code}', en: 'Selected {code}' },
@@ -54,7 +61,7 @@ const I18N = {
   completed: { el: 'Ολοκληρώθηκε — {n} διαδρομές', en: 'Completed — {n} routes' },
   mcHeader: { el: 'Επιλέξτε τελικό προορισμό (οποιοδήποτε αεροδρόμιο) — με πράσινο: απευθείας πτήση από την αφετηρία', en: 'Select a final destination (any airport) — green: direct flight from the origin' },
   nightsShort: { el: '{n} διαν.', en: '{n} nts' },
-  showing500: { el: 'Εμφανίζονται οι 500 πρώτες από {n} διαδρομές', en: 'Showing the first 500 of {n} routes' },
+  showingFirst: { el: 'Εμφανίζονται οι πρώτες {m} από {n} διαδρομές', en: 'Showing the first {m} of {n} routes' },
   noResults: { el: 'Δεν βρέθηκαν αποτελέσματα.', en: 'No results found.' },
   tryOtherDates: { el: 'Δοκιμάστε άλλες ημερομηνίες.', en: 'Try different dates.' },
   noApiData: { el: 'Δεν ελήφθησαν τιμές από τις αεροπορικές. Δοκιμάστε ξανά ή ελέγξτε τη σύνδεσή σας.', en: 'No prices received from the airlines. Try again or check your connection.' },
@@ -67,6 +74,13 @@ const I18N = {
   legTotal: { el: 'Σύνολο', en: 'Total' },
   calCheaper: { el: 'Φθηνότερο', en: 'Cheapest' },
   calCostlier: { el: 'Ακριβότερο', en: 'Most expensive' },
+  calClickHint: { el: 'Κάντε κλικ σε κελί για φιλτράρισμα', en: 'Click a cell to filter' },
+  calFilterCell: { el: 'Φιλτράρισμα για {city} στις {date}', en: 'Filter for {city} on {date}' },
+  calCellAria: { el: '{city}, {date}: {price}', en: '{city}, {date}: {price}' },
+  skipToContent: { el: 'Μετάβαση στο περιεχόμενο', en: 'Skip to content' },
+  filtersTitle: { el: 'Φίλτρα αναζήτησης', en: 'Search filters' },
+  durationCol: { el: 'Διάρκεια', en: 'Duration' },
+  durationWithWait: { el: 'Συνολική διάρκεια ταξιδιού (περιλαμβάνει αναμονή)', en: 'Total journey time (includes layover)' },
   waitAll: { el: 'Όλες οι αναμονές', en: 'All waiting times' },
   wait1to3: { el: '1-3 ώρες', en: '1-3 hours' },
   wait3to6: { el: '3-6 ώρες', en: '3-6 hours' },
@@ -141,11 +155,14 @@ let simpleFilterNights = 'ALL';
 let simpleFilterCity = 'ALL';
 let simpleFilterAirline = 'ALL';
 let simpleFilterWait = 'ALL';
+let simpleFilterDate = 'ALL';
 let pendingSearch = null;
 let lastSearchOrigin = '';
 let currentDestList = [];
 let airportIndex = null;
 let helpLastFocus = null;
+let lastDisabledProviders = [];
+let isRestoringState = false;
 
 /* --- Catalog & proxy ---
    The app searches every airline at once, so there is a single merged catalog:
@@ -160,6 +177,13 @@ const PROXY_BASE = (() => {
     return localStorage.getItem('rfpProxyBase') || '';
   } catch (e) { return ''; }
 })();
+/* Optional shared secret for a locked-down proxy (see README.md). */
+const PROXY_TOKEN = (() => {
+  try {
+    if (typeof window !== 'undefined' && window.RFP_PROXY_TOKEN) return window.RFP_PROXY_TOKEN;
+    return localStorage.getItem('rfpProxyToken') || '';
+  } catch (e) { return ''; }
+})();
 let keyedProvidersAvailable = false;
 let activeProviderNames = ['Ryanair', 'Wizz Air'];
 
@@ -169,7 +193,8 @@ async function probeProviders() {
   if (!PROXY_BASE) return;
   try {
     const sep = PROXY_BASE.includes('?') ? '&' : '?';
-    const resp = await fetchWithTimeout(`${PROXY_BASE}${sep}health=1`, {}, 6000);
+    const headers = PROXY_TOKEN ? { 'x-rfp-token': PROXY_TOKEN } : {};
+    const resp = await fetchWithTimeout(`${PROXY_BASE}${sep}health=1`, { headers }, 6000);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const d = await resp.json();
     const p = (d && d.providers) || {};
@@ -186,9 +211,16 @@ async function probeProviders() {
 function updateProvidersNotice() {
   const notice = document.getElementById('providerNotice');
   if (!notice) return;
-  notice.textContent = !PROXY_BASE
-    ? t('noProxyHint')
-    : t('providersActive').replace('{list}', activeProviderNames.join(', '));
+  let text;
+  if (!PROXY_BASE) {
+    text = t('noProxyHint');
+  } else {
+    text = t('providersActive', { list: activeProviderNames.join(', ') });
+    if (lastDisabledProviders.length > 0) {
+      text += ' • ' + t('providersDisabled', { list: lastDisabledProviders.map(airlineName).join(', ') });
+    }
+  }
+  notice.textContent = text;
   notice.classList.remove('is-hidden');
 }
 
@@ -219,17 +251,144 @@ async function loadAppData() {
     data.greekCityNames = data.greekCityNames || {};
     data.greekCodeNames = data.greekCodeNames || {};
     airportIndex = new Map(catalogAllAirports().map(a => [a.code, a]));
+    hideAppError();
     updateProvidersNotice();
+    const saved = readSearchState();
+    if (saved) {
+      const knownAirports = new Set(catalogAllAirports().map(a => a.code));
+      const origins = catalogOrigins();
+      const knownOrigins = new Set(origins.map(a => a.code));
+      if (!saved.origin || !knownOrigins.has(saved.origin)) {
+        saved.origin = knownOrigins.has(currentOrigin) ? currentOrigin : (origins[0]?.code || currentOrigin);
+      }
+      saved.destinations = saved.destinations.filter(c => knownAirports.has(c));
+      isRestoringState = true;
+      currentOrigin = saved.origin;
+    }
     initOriginSelect();
-    onOriginChange();
+    if (saved) {
+      try {
+        applySearchState(saved);
+        onOriginChange(true);
+      } finally {
+        isRestoringState = false;
+      }
+    } else {
+      onOriginChange();
+    }
     applyI18n();
     setCacheDot('fresh', t('ready'));
   } catch (e) {
     console.error("Failed to load data:", e);
     setCacheDot('empty', t('error'));
     const detail = e && e.message ? `: ${e.message}` : '';
-    alert(`Σφάλμα φόρτωσης δεδομένων${detail}\n\nΑνοίξτε την εφαρμογή μέσω http://localhost:8787 (node proxy/dev-server.mjs), όχι με διπλό κλικ στο index.html.`);
+    showAppError(`${t('loadError')}${detail}. ${t('loadErrorHint')}`);
   }
+}
+
+/* --- Saved search state ---
+   Dates, nights, origin, trip type and selected destinations survive a reload
+   or an APK restart. Anything malformed or stale is ignored rather than
+   restored, so an old catalog cannot break the form. */
+const SEARCH_STATE_KEY = 'rfpLastSearch';
+const IATA_RE = /^[A-Z]{3}$/;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidIsoDate(v) {
+  if (typeof v !== 'string' || !ISO_DATE_RE.test(v)) return false;
+  const d = new Date(v + 'T00:00:00');
+  return !isNaN(d) && formatDate(d) === v;
+}
+
+function sanitizeSearchState(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const toInt = (v, min, max, fallback) => {
+    const n = parseInt(v, 10);
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  };
+  const minNights = toInt(raw.minNights, 1, MAX_NIGHTS_OPTIONS, DEFAULT_MIN_NIGHTS);
+  const maxNights = Math.max(minNights, toInt(raw.maxNights, 1, MAX_NIGHTS_OPTIONS, DEFAULT_MAX_NIGHTS));
+  const destinations = Array.isArray(raw.destinations)
+    ? [...new Set(raw.destinations.filter(c => typeof c === 'string' && IATA_RE.test(c)))].slice(0, 400)
+    : [];
+  return {
+    origin: typeof raw.origin === 'string' && IATA_RE.test(raw.origin) ? raw.origin : '',
+    dateFrom: isValidIsoDate(raw.dateFrom) ? raw.dateFrom : '',
+    dateTo: isValidIsoDate(raw.dateTo) ? raw.dateTo : '',
+    minNights,
+    maxNights,
+    weekend: !!raw.weekend,
+    tripType: raw.tripType === 'oneway' ? 'oneway' : 'roundtrip',
+    multiDest: !!raw.multiDest,
+    destinations
+  };
+}
+
+function readSearchState() {
+  try {
+    const raw = localStorage.getItem(SEARCH_STATE_KEY);
+    if (!raw) return null;
+    return sanitizeSearchState(JSON.parse(raw));
+  } catch (e) {
+    return null;
+  }
+}
+
+function currentSearchState() {
+  const df = document.getElementById('dateFrom');
+  const dt = document.getElementById('dateTo');
+  return {
+    origin: currentOrigin,
+    dateFrom: df ? df.value : '',
+    dateTo: dt ? dt.value : '',
+    minNights: document.getElementById('minNights')?.value || '',
+    maxNights: document.getElementById('maxNights')?.value || '',
+    weekend: !!document.getElementById('weekendOnly')?.checked,
+    tripType: document.querySelector('input[name="tripType"]:checked')?.value || 'roundtrip',
+    multiDest: !!document.getElementById('multiDestMode')?.checked,
+    destinations: [...selectedDestinations]
+  };
+}
+
+function saveSearchState() {
+  if (isRestoringState || !data) return;
+  try { localStorage.setItem(SEARCH_STATE_KEY, JSON.stringify(currentSearchState())); } catch (e) {}
+}
+
+function applySearchState(state) {
+  if (!state) return;
+  if (state.origin) currentOrigin = state.origin;
+  const df = document.getElementById('dateFrom');
+  const dt = document.getElementById('dateTo');
+  if (df) df.value = state.dateFrom || '';
+  if (dt) dt.value = state.dateTo || '';
+  const trip = document.querySelector(`input[name="tripType"][value="${state.tripType}"]`);
+  if (trip) trip.checked = true;
+  const mc = document.getElementById('multiDestMode');
+  if (mc) mc.checked = state.multiDest;
+  const wk = document.getElementById('weekendOnly');
+  if (wk) wk.checked = state.weekend;
+  enforceDateOrder();
+  clampNightsInputs();
+  const minEl = document.getElementById('minNights');
+  const maxEl = document.getElementById('maxNights');
+  const diff = getDateRangeNights();
+  const cap = diff === null ? 30 : diff;
+  if (minEl) minEl.value = String(Math.max(1, Math.min(cap, state.minNights)));
+  if (maxEl) maxEl.value = String(Math.max(1, Math.min(cap, state.maxNights)));
+  selectedDestinations = new Set(state.destinations);
+  onTripTypeChange();
+}
+
+/* A brand-new visitor gets a useful window instead of two empty date fields. */
+function applyDefaultDates() {
+  const today = new Date();
+  const df = document.getElementById('dateFrom');
+  const dt = document.getElementById('dateTo');
+  if (df && !df.value) df.value = formatDate(addDays(today, 14));
+  if (dt && !dt.value) dt.value = formatDate(addDays(today, 21));
+  enforceDateOrder();
+  clampNightsInputs();
 }
 
 function catalogAllAirports() {
@@ -375,15 +534,29 @@ function updateThemeButton() {
   if (meta) meta.setAttribute('content', currentTheme === 'light' ? '#eaf6fd' : '#040a12');
 }
 
-function applyTheme(theme) {
+function applyTheme(theme, persist) {
   currentTheme = theme === 'light' ? 'light' : 'dark';
-  try { localStorage.setItem('rfpTheme', currentTheme); } catch (e) {}
+  if (persist !== false) {
+    themeIsExplicit = true;
+    try { localStorage.setItem('rfpTheme', currentTheme); } catch (e) {}
+  }
   try { document.documentElement.dataset.theme = currentTheme; } catch (e) {}
   updateThemeButton();
 }
 
 function toggleTheme() {
-  applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+  applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+}
+
+/* Follow the operating system preference until the user picks a theme
+   explicitly; after that the saved choice always wins. */
+function initThemePreference() {
+  if (typeof matchMedia !== 'function') return;
+  const mq = matchMedia('(prefers-color-scheme: light)');
+  if (!mq || typeof mq.addEventListener !== 'function') return;
+  mq.addEventListener('change', e => {
+    if (!themeIsExplicit) applyTheme(e.matches ? 'light' : 'dark', false);
+  });
 }
 
 function setLang(lang) {
@@ -425,12 +598,14 @@ function initOriginSelect() {
   sel.innerHTML = html;
 }
 
-function onOriginChange() {
+function onOriginChange(keepSelection) {
   const sel = document.getElementById('originSelect');
   currentOrigin = sel ? sel.value : currentOrigin;
-  selectedDestinations.clear();
+  if (keepSelection !== true) selectedDestinations.clear();
+  clearFormError();
   loadDestinations();
   updateDestCount();
+  saveSearchState();
 }
 
 /* --- Destination loading and rendering --- */
@@ -493,16 +668,29 @@ function renderDestinations(allDests) {
   }
 }
 
-function toggleDest(code, chk) { chk ? selectedDestinations.add(code) : selectedDestinations.delete(code); updateDestCount(); }
-function selectSingleDest(code) { selectedDestinations.clear(); selectedDestinations.add(code); updateDestCount(); }
+function toggleDest(code, chk) {
+  chk ? selectedDestinations.add(code) : selectedDestinations.delete(code);
+  clearFormError();
+  updateDestCount();
+  saveSearchState();
+}
+function selectSingleDest(code) {
+  selectedDestinations.clear();
+  selectedDestinations.add(code);
+  clearFormError();
+  updateDestCount();
+  saveSearchState();
+}
 function selectAllDestinations(sel) {
   const allDests = document.getElementById('multiDestMode').checked
     ? catalogOrigins()
     : destsForOrigin(currentOrigin);
   if (sel) allDests.forEach(d => selectedDestinations.add(d.code));
   else selectedDestinations.clear();
+  clearFormError();
   loadDestinations();
   updateDestCount();
+  saveSearchState();
 }
 function onMultiDestToggle() {
   const isMc = document.getElementById('multiDestMode').checked;
@@ -518,8 +706,10 @@ function onMultiDestToggle() {
     selectedDestinations.clear();
     for (const c of valid) selectedDestinations.add(c);
   }
+  clearFormError();
   loadDestinations();
   updateDestCount();
+  saveSearchState();
 }
 function updateDestCount() {
   const hudOrigin = document.getElementById('hudOrigin');
@@ -552,10 +742,12 @@ document.getElementById('minNights').value = '';
     const destSearch = document.getElementById('destSearch');
     if (destSearch) destSearch.value = '';
     selectedDestinations.clear();
+    clearFormError();
     enforceDateOrder();
     clampNightsInputs();
     loadDestinations();
     updateDestCount();
+    saveSearchState();
 }
 
 /* --- Dates & nights ---
@@ -630,61 +822,73 @@ function enforceDateOrder(changed) {
   const df = document.getElementById('dateFrom');
   const dt = document.getElementById('dateTo');
   if (!df || !dt) return;
-  if (df.value) {
-    const dFrom = new Date(df.value + 'T00:00:00');
-    if (!isNaN(dFrom)) dt.min = formatDate(addDays(dFrom, 1));
-  } else {
-    dt.removeAttribute('min');
-  }
-  if (dt.value) {
-    const dTo = new Date(dt.value + 'T00:00:00');
-    if (!isNaN(dTo)) df.max = formatDate(addDays(dTo, -1));
-  } else {
-    df.max = '';
-    df.removeAttribute('max');
-  }
-  if (!df.value || !dt.value) return;
-  const dFrom = new Date(df.value + 'T00:00:00');
-  const dTo = new Date(dt.value + 'T00:00:00');
-  if (isNaN(dFrom) || isNaN(dTo)) return;
-  if (dTo <= dFrom) {
+  const oneWay = document.querySelector('input[name="tripType"]:checked')?.value === 'oneway';
+  const step = oneWay ? 0 : 1;
+  const today = formatDate(new Date());
+  const isBad = () => (oneWay ? dt.value < df.value : dt.value <= df.value);
+
+  /* Past dates are never valid; clamp them instead of leaving the form in a
+     state the browser would reject only on submit. */
+  df.min = today;
+  if (df.value && df.value < today) df.value = today;
+  if (dt.value && dt.value < today) dt.value = today;
+
+  /* Move the side the user did not just touch, so editing "To" does not
+     silently rewrite "From" unless it has to. */
+  if (df.value && dt.value && isBad()) {
     if (changed === 'to') {
-      df.value = formatDate(addDays(dTo, -1));
-      const nf = new Date(df.value + 'T00:00:00');
-      if (!isNaN(nf)) dt.min = formatDate(addDays(nf, 1));
+      df.value = formatDate(addDays(new Date(dt.value + 'T00:00:00'), -step));
     } else {
-      dt.value = formatDate(addDays(dFrom, 1));
-      const nt = new Date(dt.value + 'T00:00:00');
-      if (!isNaN(nt)) df.max = formatDate(addDays(nt, -1));
+      dt.value = formatDate(addDays(new Date(df.value + 'T00:00:00'), step));
     }
   }
+  /* A correction can land in the past (e.g. picking today as "To" on a
+     round trip); clamp again and push "To" forward if needed. */
+  if (df.value && df.value < today) df.value = today;
+  if (dt.value && dt.value < today) dt.value = today;
+  if (df.value && dt.value && isBad()) {
+    dt.value = formatDate(addDays(new Date(df.value + 'T00:00:00'), step));
+  }
+
+  const fromDate = df.value ? new Date(df.value + 'T00:00:00') : null;
+  const toDate = dt.value ? new Date(dt.value + 'T00:00:00') : null;
+  dt.min = formatDate(addDays(fromDate && !isNaN(fromDate) ? fromDate : new Date(), step));
+  if (toDate && !isNaN(toDate)) df.max = formatDate(addDays(toDate, -step));
+  else df.removeAttribute('max');
 }
 
 function onDateChange(changed) {
+  clearFormError();
   enforceDateOrder(changed);
   /* Rebuild both dropdowns for the new window, keeping the current choice
      (defaults 2 and 5) and clamping it down when the window is shorter. */
   clampNightsInputs();
+  saveSearchState();
 }
 
 /* --- Search Execution (Worker) --- */
 async function search() {
   if (isSearching) return;
+  clearFormError();
+  hideAppError();
   const dateFrom = document.getElementById('dateFrom').value;
   const dateTo = document.getElementById('dateTo').value;
-  if (!dateFrom || !dateTo) return alert(t('pickDates'));
-  
+  const isOneWay = document.querySelector('input[name="tripType"]:checked')?.value === 'oneway';
+  const isMc = document.getElementById('multiDestMode').checked;
+  const today = formatDate(new Date());
+  if (!dateFrom || !dateTo) return showFormError(t('pickDates'), 'dateFrom');
+  if (dateFrom < today || dateTo < today) return showFormError(t('datePast'), 'dateFrom');
+
   const dFrom = new Date(dateFrom + 'T00:00:00');
   const dTo = new Date(dateTo + 'T00:00:00');
-  if (dFrom >= dTo) return alert(t('dateOrder'));
+  if (isOneWay ? dFrom > dTo : dFrom >= dTo) return showFormError(t('dateOrder'), 'dateTo');
 
   const { minN, maxN } = readNightsRange();
   const wk = document.getElementById('weekendOnly').checked;
-  const isOneWay = document.querySelector('input[name="tripType"]:checked')?.value === 'oneway';
-  const isMc = document.getElementById('multiDestMode').checked;
   if (selectedDestinations.size === 0) {
-    return alert(t('pickDestPlural'));
+    return showFormError(t('pickDestPlural'), 'destSearch');
   }
+  saveSearchState();
 
   isSearching = true;
   pendingSearch = { origin: currentOrigin, isMc, isOneWay };
@@ -695,8 +899,7 @@ async function search() {
   btn.textContent = t('searching');
 
   setCacheDot('loading', t('fetching'));
-  const content = document.getElementById('resultsContent');
-  content.innerHTML = `<div class="loading"><div class="plane-loader" aria-hidden="true"><span class="plane-ping"></span><span class="plane-ping plane-ping-late"></span><svg class="plane-icon" viewBox="0 0 24 24"><path fill="url(#planeGrad)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div><div class="progress-text" id="progText" role="status" aria-live="polite">${t('fetchingReal')}</div><div class="progress-bar"><div class="progress-bar-fill" id="progBar" style="width:0%"></div></div><div class="cancel-row"><button class="btn btn-secondary btn-mini" id="cancelBtn" onclick="cancelSearch()">${t('cancel')}</button></div></div>`;
+  showSearchProgress(`<div class="loading"><div class="plane-loader" aria-hidden="true"><span class="plane-ping"></span><span class="plane-ping plane-ping-late"></span><svg class="plane-icon" viewBox="0 0 24 24"><path fill="url(#planeGrad)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div><div class="progress-text" id="progText" role="status" aria-live="polite">${t('fetchingReal')}</div><div class="progress-bar"><div class="progress-bar-fill" id="progBar" style="width:0%"></div></div><div class="cancel-row"><button class="btn btn-secondary btn-mini" id="cancelBtn" onclick="cancelSearch()">${t('cancel')}</button></div></div>`);
 
   if (!searchWorker) {
     try {
@@ -732,7 +935,7 @@ async function search() {
       if (pt) pt.textContent = text || `${t('fetching')} ${Math.round((payload && payload.pct) || 0)}%`;
       if (pb) pb.style.width = Math.min(100, (payload && payload.pct) || 0) + '%';
     } else if (type === 'RESULTS') {
-      handleSearchSuccess(payload, e.data.faresData || {});
+      handleSearchSuccess(payload, e.data.faresData || {}, e.data.providers);
     } else if (type === 'ERROR') {
       handleSearchError(payload);
     }
@@ -748,7 +951,8 @@ async function search() {
       dateFrom, dateTo, minN, maxN, wk, isOneWay, isMc,
       routeMap: buildRouteMap(),
       masterAirports,
-      proxyBase: PROXY_BASE
+      proxyBase: PROXY_BASE,
+      proxyToken: PROXY_TOKEN
     }
   });
 }
@@ -779,16 +983,23 @@ function setSearchingHud(active) {
   }
 }
 
-function handleSearchSuccess(results, faresData) {
+function handleSearchSuccess(results, faresData, providers) {
   isSearching = false;
   setFormBusy(false);
   setSearchingHud(false);
+  hideSearchProgress();
+  hideAppError();
+  lastDisabledProviders = providers && typeof providers === 'object'
+    ? Object.keys(providers).filter(p => providers[p] === false)
+    : [];
+  updateProvidersNotice();
   lastSearchOrigin = pendingSearch ? pendingSearch.origin : currentOrigin;
   pendingSearch = null;
   simpleFilterNights = 'ALL';
   simpleFilterCity = 'ALL';
   simpleFilterAirline = 'ALL';
   simpleFilterWait = 'ALL';
+  simpleFilterDate = 'ALL';
   const btn = document.getElementById('searchBtn');
   btn.disabled = false;
   btn.textContent = t('search');
@@ -804,13 +1015,34 @@ function handleSearchError(msg) {
   isSearching = false;
   setFormBusy(false);
   setSearchingHud(false);
+  hideSearchProgress();
   pendingSearch = null;
   const btn = document.getElementById('searchBtn');
   btn.disabled = false;
   btn.textContent = t('search');
   const display = msg === 'no_proxy' ? t('noProxyHint') : (msg || t('error'));
-  document.getElementById('resultsContent').innerHTML = `<div class="error-msg">${t('error')}: ${escHtml(display)}</div>`;
+  /* A failed or cancelled search must not throw away the previous results. */
+  if (lastResults.length > 0) {
+    showAppError(`${t('error')}: ${display}`);
+  } else {
+    document.getElementById('resultsContent').innerHTML = `<div class="error-msg">${t('error')}: ${escHtml(display)}</div>`;
+  }
   setCacheDot('empty', t('error'));
+}
+
+/* The loading panel lives above the results so an in-flight search never
+   wipes the previous results while the user waits (or cancels). */
+function showSearchProgress(html) {
+  const el = document.getElementById('searchProgress');
+  if (!el) return;
+  el.innerHTML = html;
+  el.classList.remove('is-hidden');
+}
+function hideSearchProgress() {
+  const el = document.getElementById('searchProgress');
+  if (!el) return;
+  el.classList.add('is-hidden');
+  el.innerHTML = '';
 }
 
 function cancelSearch() {
@@ -899,10 +1131,56 @@ function itineraryHtml(r) {
     + `</div>`;
 }
 
+/* Flight duration from clock times. If arrival is earlier than departure the
+   flight lands the next day. Connections use the route type to account for
+   the overnight layover days before adding the clock difference. */
+function parseClockMinutes(v) {
+  if (!v) return null;
+  const m = String(v).match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const h = Number(m[1]), mi = Number(m[2]);
+  if (h > 23 || mi > 59) return null;
+  return h * 60 + mi;
+}
+
+function flightDurationMinutes(dep, arr, dayOffset) {
+  const a = parseClockMinutes(dep);
+  const b = parseClockMinutes(arr);
+  if (a == null || b == null) return null;
+  let diff = b - a + (Number(dayOffset) || 0) * 1440;
+  if (diff < 0) diff += 1440;
+  return diff;
+}
+
+function routeDayOffset(route) {
+  if (!route) return 0;
+  if (route.type === 'via2n') return 2;
+  if (route.type === 'via1n') return 1;
+  return 0;
+}
+
+function rowDurationMinutes(r, dir) {
+  const route = dir === 'out' ? r.outRoute : r.retRoute;
+  const dep = dir === 'out' ? r.outDep : r.inDep;
+  const arr = dir === 'out' ? r.outArr : r.inArr;
+  return flightDurationMinutes(dep, arr, routeDayOffset(route));
+}
+
+function fmtDuration(mins) {
+  if (mins == null || !Number.isFinite(mins)) return '';
+  const total = Math.max(0, Math.round(mins));
+  const hrs = Math.floor(total / 60);
+  const rem = total % 60;
+  if (hrs > 0) return rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`;
+  return `${rem}m`;
+}
+
 /* Round-trip price calendar: one row per destination, one column per
    outbound date. Only the cheapest cell of each destination is green and
    only the most expensive is red; everything in between stays neutral, so
-   the two extremes stand out instead of drowning in a gradient. */
+   the two extremes stand out instead of drowning in a gradient. The extreme
+   cells also carry ▼/▲ markers so the meaning is not colour-only, and every
+   cell is a button that filters the list to that destination and date. */
 function renderPriceCalendar() {
   const rtMap = {};
   const destNames = new Map();
@@ -932,13 +1210,18 @@ function renderPriceCalendar() {
 
   const calDates = [...dateSet].sort();
   const dayNames = I18N.dayNames[currentLang];
+  const jsToken = v => escHtml(String(v).replace(/[^A-Za-z0-9_-]/g, ''));
   let html = `<div class="cal-section"><h3>${t('calTitle')}</h3>`
-    + `<div class="cal-legend"><span class="cal-legend-chip cal-legend-cheap"></span>${t('calCheaper')}<span class="cal-legend-chip cal-legend-expensive"></span>${t('calCostlier')}</div>`
-    + `<div class="cal-scroll"><table class="cal-table"><thead><tr><th class="cal-dest">${t('cities')}</th>`
+    + `<div class="cal-legend">`
+    + `<span class="cal-legend-item"><span class="cal-legend-chip cal-legend-cheap" aria-hidden="true">▼</span>${t('calCheaper')}</span>`
+    + `<span class="cal-legend-item"><span class="cal-legend-chip cal-legend-expensive" aria-hidden="true">▲</span>${t('calCostlier')}</span>`
+    + `<span class="cal-legend-hint">${t('calClickHint')}</span>`
+    + `</div>`
+    + `<div class="cal-scroll"><table class="cal-table" aria-label="${escHtml(t('calTitle'))}"><thead><tr><th class="cal-dest" scope="col">${t('cities')}</th>`
     + calDates.map(d => {
         const day = new Date(d + 'T00:00:00').getDay();
         const cls = day === 0 || day === 6 ? ' cal-date-wknd' : '';
-        return `<th class="cal-date${cls}"><span class="day-name">${dayNames[day]}</span>${fmtDate(d)}</th>`;
+        return `<th class="cal-date${cls}" scope="col"><span class="day-name">${dayNames[day]}</span>${fmtDate(d)}</th>`;
       }).join('')
     + `</tr></thead><tbody>`;
 
@@ -950,18 +1233,44 @@ function renderPriceCalendar() {
       const rt = rtMap[code + '|' + d];
       if (rt) { if (rt.total < min) min = rt.total; if (rt.total > max) max = rt.total; }
     }
-    html += `<tr><td class="cal-dest">${escHtml(label)} <span class="code-badge">${escHtml(code)}</span></td>`;
+    html += `<tr><th class="cal-dest" scope="row">${escHtml(label)} <span class="code-badge">${escHtml(code)}</span></th>`;
     for (const d of calDates) {
       const rt = rtMap[code + '|' + d];
       if (!rt) { html += `<td class="cal-cell cal-empty">-</td>`; continue; }
+      const isMin = min < Infinity && rt.total === min;
+      const isMax = max > -Infinity && min !== max && rt.total === max;
       let cls = 'cal-cell';
-      if (min < Infinity && rt.total === min) cls += ' cal-min';
-      else if (max > -Infinity && min !== max && rt.total === max) cls += ' cal-max';
-      html += `<td class="${cls}">${Number(rt.total).toFixed(0).replace('.', ',')}&euro;<span class="cal-nights">${t('nightsShort', { n: rt.nights })}</span></td>`;
+      if (isMin) cls += ' cal-min';
+      else if (isMax) cls += ' cal-max';
+      const selected = simpleFilterCity === code && simpleFilterDate === d;
+      if (selected) cls += ' cal-selected';
+      const mark = isMin
+        ? `<span class="cal-mark cal-mark-min" aria-hidden="true">▼</span>`
+        : isMax ? `<span class="cal-mark cal-mark-max" aria-hidden="true">▲</span>` : '';
+      const priceText = `${Number(rt.total).toFixed(0).replace('.', ',')}&euro;`;
+      const plainPrice = fmtEuro(rt.total);
+      const dateLabel = fmtDate(d);
+      let aria = t('calCellAria', { city: label, date: dateLabel, price: plainPrice });
+      if (isMin) aria += ` — ${t('calCheaper')}`;
+      else if (isMax) aria += ` — ${t('calCostlier')}`;
+      aria += `. ${t('calFilterCell', { city: label, date: dateLabel })}`;
+      const title = t('calFilterCell', { city: label, date: dateLabel });
+      html += `<td class="${cls}"><button type="button" class="cal-btn" onclick="filterFromCalendar('${jsToken(code)}','${jsToken(d)}')" aria-pressed="${selected}" aria-label="${escHtml(aria)}" title="${escHtml(title)}">${mark}<span class="cal-price">${priceText}</span><span class="cal-nights">${t('nightsShort', { n: rt.nights })}</span></button></td>`;
     }
     html += `</tr>`;
   }
   return html + `</tbody></table></div></div>`;
+}
+
+function filterFromCalendar(code, date) {
+  if (simpleFilterCity === code && simpleFilterDate === date) {
+    simpleFilterCity = 'ALL';
+    simpleFilterDate = 'ALL';
+  } else {
+    simpleFilterCity = code;
+    simpleFilterDate = date;
+  }
+  renderResults();
 }
 
 function renderResults() {
@@ -978,9 +1287,10 @@ function renderResults() {
   if (simpleFilterCity !== 'ALL') displayResults = displayResults.filter(r => r.destCode === simpleFilterCity);
   if (simpleFilterAirline !== 'ALL') displayResults = displayResults.filter(r => rowAirlines(r).includes(simpleFilterAirline));
   if (simpleFilterWait !== 'ALL') displayResults = displayResults.filter(r => waitInBand(r.maxWait, simpleFilterWait));
+  if (simpleFilterDate !== 'ALL') displayResults = displayResults.filter(r => r.outDate === simpleFilterDate);
 
   const activeFilters = simpleFilterNights !== 'ALL' || simpleFilterCity !== 'ALL'
-    || simpleFilterAirline !== 'ALL' || simpleFilterWait !== 'ALL';
+    || simpleFilterAirline !== 'ALL' || simpleFilterWait !== 'ALL' || simpleFilterDate !== 'ALL';
   const clearBtn = document.getElementById('clearResultFiltersBtn');
   if (clearBtn) clearBtn.classList.toggle('is-hidden', !activeFilters || lastResults.length === 0);
 
@@ -997,7 +1307,7 @@ function renderResults() {
   if (info) {
     const filtered = totalMatches !== lastResults.length;
     if (totalMatches > MAX_RENDER_ROWS) {
-      info.textContent = t('showing500', { n: totalMatches });
+      info.textContent = t('showingFirst', { m: MAX_RENDER_ROWS, n: totalMatches });
     } else {
       info.textContent = filtered ? `${totalMatches} / ${lastResults.length}` : `${lastResults.length}`;
     }
@@ -1005,11 +1315,11 @@ function renderResults() {
 
   if (displayResults.length === 0) {
     if (lastResults.length > 0) {
-      content.innerHTML = `<div class="empty-msg"><div class="big-icon">&#128533;</div><p>${t('noResults')}</p><p style="color:var(--text2);font-size:0.9rem;margin-top:8px">${t('noFilterMatches')}</p><button class="btn btn-secondary btn-mini" style="margin-top:12px" onclick="clearResultFilters()">${escHtml(t('clearResultFilters'))}</button></div>`;
+      content.innerHTML = `<div class="empty-msg"><div class="big-icon">&#128533;</div><p>${t('noResults')}</p><p style="color:var(--text-2);font-size:0.9rem;margin-top:8px">${t('noFilterMatches')}</p><button class="btn btn-secondary btn-mini" style="margin-top:12px" onclick="clearResultFilters()">${escHtml(t('clearResultFilters'))}</button></div>`;
     } else {
       const hasAnyFares = Object.values(lastFaresData || {}).some(fd => fd
         && (Object.keys(fd.outbound || {}).length > 0 || Object.keys(fd.inbound || {}).length > 0));
-      content.innerHTML = `<div class="empty-msg"><div class="big-icon">&#128533;</div><p>${t('noResults')}</p><p style="color:var(--text2);font-size:0.9rem;margin-top:8px">${hasAnyFares ? t('tryOtherDates') : t('noApiData')}</p></div>`;
+      content.innerHTML = `<div class="empty-msg"><div class="big-icon">&#128533;</div><p>${t('noResults')}</p><p style="color:var(--text-2);font-size:0.9rem;margin-top:8px">${hasAnyFares ? t('tryOtherDates') : t('noApiData')}</p></div>`;
     }
     return;
   }
@@ -1017,9 +1327,10 @@ function renderResults() {
   const origin = resultOrigin();
   const isMulti = renderList.some(r => r.outRoute);
 
+  const th = (label, cls) => `<th${cls ? ` class="${cls}"` : ''} scope="col">${label}</th>`;
   const colHeaders = ow
-    ? `<th>#</th><th>${t('destCol')}</th>${isMulti ? `<th>${t('routeCol')}</th>` : ''}<th>${t('depCol')}</th><th class="num">${t('totalCol')}</th>`
-    : `<th>#</th><th>${t('destCol')}</th>${isMulti ? `<th>${t('routeCol')}</th>` : ''}<th>${t('depCol')}</th><th>${t('retCol')}</th><th class="num">${t('nightsCol')}</th><th class="num">${t('outCol')}</th><th class="num">${t('inCol')}</th><th class="num">${t('totalCol')}</th>`;
+    ? `${th('#')}${th(t('destCol'))}${isMulti ? th(t('routeCol')) : ''}${th(t('depCol'))}${th(t('durationCol'))}${th(t('totalCol'), 'num')}`
+    : `${th('#')}${th(t('destCol'))}${isMulti ? th(t('routeCol')) : ''}${th(t('depCol'))}${th(t('durationCol'))}${th(t('retCol'))}${th(t('durationCol'))}${th(t('nightsCol'), 'num')}${th(t('outCol'), 'num')}${th(t('inCol'), 'num')}${th(t('totalCol'), 'num')}`;
 
   const legHtml = (route, from, to, toFallback) => {
     if (!route) return '';
@@ -1030,24 +1341,32 @@ function renderResults() {
     return `${placeLabel(from)} <span class="route-arrow">&rarr;</span> ${toLabel} <span class="route-dim">(${t('directLabel')})</span>`;
   };
 
+  const durationTd = (r, dir) => {
+    const mins = rowDurationMinutes(r, dir);
+    const route = dir === 'out' ? r.outRoute : r.retRoute;
+    const title = route && route.intCode ? ` title="${escHtml(t('durationWithWait'))}"` : '';
+    return `<td class="num dur-cell" data-label="${escHtml(t('durationCol'))}"${title}>${mins == null ? '—' : escHtml(fmtDuration(mins))}</td>`;
+  };
+
   /* calendar first (round-trip only), then the detailed list */
   let html = ow ? '' : renderPriceCalendar();
 
-  html += `<div class="table-wrap"><table><thead><tr>${colHeaders}</tr></thead><tbody>`;
+  html += `<div class="table-wrap"><table class="results-table" aria-label="${escHtml(t('results'))}"><thead><tr>${colHeaders}</tr></thead><tbody>`;
   renderList.forEach((r, i) => {
     const rc = i < 3 ? `rank-${i+1}` : 'rank-other';
-    let cell = `<td><span class="rank-badge ${rc}">${i+1}</span></td>`;
-    cell += `<td><div class="dest-cell"><span class="code-badge">${escHtml(r.destCode)}</span><span>${escHtml(cityName(r.destCode, r.destName))}</span></div></td>`;
+    let cell = `<td data-label="#"><span class="rank-badge ${rc}">${i+1}</span></td>`;
+    cell += `<td data-label="${escHtml(t('destCol'))}"><div class="dest-cell"><span class="code-badge">${escHtml(r.destCode)}</span><span>${escHtml(cityName(r.destCode, r.destName))}</span></div></td>`;
     if (isMulti) {
       const out = legHtml(r.outRoute, origin, r.destCode, r.destName);
       const ret = r.retRoute ? legHtml(r.retRoute, r.destCode, origin) : '';
-      cell += `<td class="route-cell"><span class="route-leg">${out}</span>${ret ? `<span class="route-leg route-leg-ret">${ret}</span>` : ''}${itineraryHtml(r)}</td>`;
+      cell += `<td class="route-cell" data-label="${escHtml(t('routeCol'))}"><span class="route-leg">${out}</span>${ret ? `<span class="route-leg route-leg-ret">${ret}</span>` : ''}${itineraryHtml(r)}</td>`;
     }
-    cell += `<td>${fmtDate(r.outDate)}${timeSpan(r.outDep, r.outArr)}${airlineBadge(r.outProvider)}</td>`;
+    cell += `<td data-label="${escHtml(t('depCol'))}">${fmtDate(r.outDate)}${timeSpan(r.outDep, r.outArr)}${airlineBadge(r.outProvider)}</td>`;
+    cell += durationTd(r, 'out');
     if (ow) {
-      html += `<tr>${cell}<td class="price-total num">${fmtEuro(r.total)}</td></tr>`;
+      html += `<tr>${cell}<td class="price-total num" data-label="${escHtml(t('totalCol'))}">${fmtEuro(r.total)}</td></tr>`;
     } else {
-      html += `<tr>${cell}<td>${fmtDate(r.inDate)}${timeSpan(r.inDep, r.inArr)}${airlineBadge(r.inProvider)}</td><td class="num"><span class="nights-badge">${r.nights}</span></td><td class="price num">${fmtEuro(r.outPrice)}</td><td class="price num">${fmtEuro(r.inPrice)}</td><td class="price-total num">${fmtEuro(r.total)}</td></tr>`;
+      html += `<tr>${cell}<td data-label="${escHtml(t('retCol'))}">${fmtDate(r.inDate)}${timeSpan(r.inDep, r.inArr)}${airlineBadge(r.inProvider)}</td>${durationTd(r, 'in')}<td class="num" data-label="${escHtml(t('nightsCol'))}"><span class="nights-badge">${r.nights}</span></td><td class="price num" data-label="${escHtml(t('outCol'))}">${fmtEuro(r.outPrice)}</td><td class="price num" data-label="${escHtml(t('inCol'))}">${fmtEuro(r.inPrice)}</td><td class="price-total num" data-label="${escHtml(t('totalCol'))}">${fmtEuro(r.total)}</td></tr>`;
     }
   });
   html += `</tbody></table></div>`;
@@ -1059,6 +1378,7 @@ function clearResultFilters() {
   simpleFilterCity = 'ALL';
   simpleFilterAirline = 'ALL';
   simpleFilterWait = 'ALL';
+  simpleFilterDate = 'ALL';
   renderResults();
 }
 
@@ -1248,10 +1568,47 @@ function applyResultFilters(ow) {
 }
 
 /* --- UI Helpers --- */
+function showFormError(msg, fieldId) {
+  const el = document.getElementById('formError');
+  if (el) {
+    el.textContent = msg;
+    el.classList.remove('is-hidden');
+  }
+  if (fieldId) {
+    const field = document.getElementById(fieldId);
+    if (field && typeof field.focus === 'function') field.focus();
+  }
+}
+
+function clearFormError() {
+  const el = document.getElementById('formError');
+  if (!el) return;
+  el.textContent = '';
+  el.classList.add('is-hidden');
+}
+
+function showAppError(msg) {
+  const el = document.getElementById('appError');
+  const tx = document.getElementById('appErrorText');
+  if (!el) return;
+  if (tx) tx.textContent = msg;
+  else el.textContent = msg;
+  el.classList.remove('is-hidden');
+}
+
+function hideAppError() {
+  const el = document.getElementById('appError');
+  if (el) el.classList.add('is-hidden');
+}
+
 function onTripTypeChange() {
   const ow = document.querySelector('input[name="tripType"]:checked')?.value === 'oneway';
   document.getElementById('nightsFilter').classList.toggle('filter-disabled', ow);
   document.getElementById('weekendFilter').classList.toggle('filter-disabled', ow);
+  enforceDateOrder();
+  clampNightsInputs();
+  clearFormError();
+  saveSearchState();
 }
 
 function setCacheDot(cls, text) {
@@ -1294,30 +1651,63 @@ function closeHelpModal() {
   helpLastFocus = null;
 }
 
+function isTypingTarget(el) {
+  if (!el) return false;
+  const tag = el.tagName ? el.tagName.toUpperCase() : '';
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable === true;
+}
+
 function onGlobalKeydown(e) {
   const modal = document.getElementById('helpModal');
-  if (!modal || !modal.classList.contains('open')) return;
+  if (modal && modal.classList.contains('open')) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeHelpModal();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const focusables = [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+      .filter(el => !el.disabled && el.getClientRects().length > 0);
+    if (focusables.length === 0) {
+      e.preventDefault();
+      modal.querySelector('.help-modal-box')?.focus();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
+    return;
+  }
+
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    if (!isSearching) search();
+    return;
+  }
   if (e.key === 'Escape') {
-    e.preventDefault();
-    closeHelpModal();
+    hideAppError();
+    clearFormError();
     return;
   }
-  if (e.key !== 'Tab') return;
-  const focusables = [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
-    .filter(el => !el.disabled && el.getClientRects().length > 0);
-  if (focusables.length === 0) {
-    e.preventDefault();
-    modal.querySelector('.help-modal-box')?.focus();
+  if (isTypingTarget(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === '/') {
+    const searchInput = document.getElementById('destSearch');
+    if (searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+      if (typeof searchInput.select === 'function') searchInput.select();
+    }
     return;
   }
-  const first = focusables[0];
-  const last = focusables[focusables.length - 1];
-  if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+  if (e.key === '?') {
     e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
-    e.preventDefault();
-    first.focus();
+    openHelpModal();
   }
 }
 
@@ -1337,7 +1727,8 @@ function initApp() {
   startHudClock();
   document.documentElement.lang = currentLang;
   updateAppVersion();
-  applyTheme(currentTheme);
+  applyTheme(currentTheme, false);
+  initThemePreference();
   updateFlagStates();
   applyI18n();
   const df = document.getElementById('dateFrom');
@@ -1349,6 +1740,7 @@ function initApp() {
   if (minEl) minEl.addEventListener('change', clampNightsInputs);
   if (maxEl) maxEl.addEventListener('change', clampNightsInputs);
   document.addEventListener('keydown', onGlobalKeydown);
+  if (!readSearchState()) applyDefaultDates();
   enforceDateOrder();
   clampNightsInputs();
   setCacheDot('loading', t('init'));
